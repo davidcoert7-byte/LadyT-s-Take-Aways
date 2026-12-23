@@ -938,33 +938,38 @@
           updateStoreStatusUI(reason);
         }).catch(function() {});
     }
-    loadStoreStatus();
-
     function updateStoreStatusUI(reason) {
-      var headerText = document.getElementById('storeStatusHeaderText');
-      var subText = document.getElementById('storeStatusSubText');
-      if (currentBusinessStatus === 'OPEN') {
-        if (headerText) {
+      try {
+        var headerText = document.getElementById('storeStatusHeaderText');
+        var subText = document.getElementById('storeStatusSubText');
+        if (!headerText) return;
+        if (currentBusinessStatus === 'OPEN') {
           headerText.textContent = '🟢 Store is OPEN for Business';
           if (headerText.parentElement) {
             headerText.parentElement.style.background = 'rgba(37,211,102,0.15)';
             headerText.parentElement.style.borderColor = '#25D366';
             headerText.parentElement.style.color = '#5CE68A';
           }
-        }
-        if (subText) subText.textContent = reason || '(Open)';
-      } else {
-        if (headerText) {
+          if (subText) subText.textContent = reason || '(Open)';
+        } else {
           headerText.textContent = '🔴 Store is CLOSED';
           if (headerText.parentElement) {
             headerText.parentElement.style.background = 'rgba(220,53,69,0.15)';
             headerText.parentElement.style.borderColor = '#DC3545';
             headerText.parentElement.style.color = '#FF8A8A';
           }
+          if (subText) subText.textContent = reason || '(Closed)';
         }
-        if (subText) subText.textContent = reason || '(Closed)';
-      }
+      } catch (e) {}
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      try { loadStoreStatus(); } catch (e) {}
+      try { loadStoreHoursSettings(); } catch (e) {}
+    });
+    setTimeout(function() {
+      try { loadStoreStatus(); } catch (e) {}
+    }, 200);
 
     function saveStoreHoursSettings() {
       var openT = document.getElementById('managerOpenTime').value || '08:00';
