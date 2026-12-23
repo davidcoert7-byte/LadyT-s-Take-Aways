@@ -877,13 +877,21 @@
           var reason = '';
           var openT = hours.openTime || '08:00';
           var closeT = hours.closeTime || '20:00';
-          currentForceStatus = hours.forceStatus || null;
-          updateForceStatusUI();
 
-          if (hours.forceStatus === 'OPEN') {
+          var modal = document.getElementById('storeHoursModal');
+          var isModalOpen = modal && modal.style.display !== 'none';
+
+          if (!isModalOpen) {
+            currentForceStatus = hours.forceStatus || null;
+            updateForceStatusUI();
+          }
+
+          var activeForce = isModalOpen ? currentForceStatus : (hours.forceStatus || null);
+
+          if (activeForce === 'OPEN') {
             shouldBeClosed = false;
             reason = '⚡ Force Open Now (Active)';
-          } else if (hours.forceStatus === 'CLOSED') {
+          } else if (activeForce === 'CLOSED') {
             shouldBeClosed = true;
             reason = '⚡ Force Closed Now (Active)';
           } else {
