@@ -3542,8 +3542,8 @@
   </script>
 
   <!-- Store Hours & Schedule Settings Modal -->
-  <div id="storeHoursModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.88); z-index:10030; justify-content:center; align-items:center; padding:16px;">
-    <div class="modal-card" style="max-width:420px;width:100%;background:#1C1C1C;padding:24px;border-radius:18px;border:2.5px solid var(--gold);box-shadow:0 16px 48px rgba(0,0,0,0.9);">
+  <div id="storeHoursModal" onclick="if(event.target===this)closeStoreHoursModal()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.88); z-index:10030; justify-content:center; align-items:center; padding:16px;">
+    <div class="modal-card" onclick="event.stopPropagation()" style="max-width:420px;width:100%;background:#1C1C1C;padding:24px;border-radius:18px;border:2.5px solid var(--gold);box-shadow:0 16px 48px rgba(0,0,0,0.9);">
       <h3 style="color:var(--gold-bright);font-size:20px;font-weight:900;margin-bottom:12px;text-align:center;">⏰ Set Operating &amp; Closing Times</h3>
       <p style="font-size:13px;color:#B8B8B8;margin-bottom:14px;text-align:center;">Configure store opening and closing times, or toggle Open Now / Closed Now (press again to return to preset times).</p>
 
