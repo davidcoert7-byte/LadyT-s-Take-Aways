@@ -682,12 +682,14 @@
     </div>
   </nav>
 
-  <!-- Store Closed Banner -->
+  <!-- Store Closed & Opening Soon Banner -->
   <div id="storeClosedBanner" style="display:none; background:linear-gradient(135deg, #B30000, #E60000); border:2px solid #FFD700; border-radius:16px; margin:14px 16px; padding:16px; text-align:center; color:#FFF; box-shadow:0 8px 32px rgba(255,0,0,0.5);">
-    <div style="font-size:32px;margin-bottom:4px;">🔴</div>
-    <strong style="font-size:16px;color:#FFD700;display:block;margin-bottom:4px;">Sorry, We're Closed!</strong>
-    <p style="font-size:13px;color:#FFF;margin:0;">We are not taking orders at the moment. Please check back when we are open for business.</p>
+    <div style="font-size:32px;margin-bottom:4px;" id="storeClosedIcon">🔴</div>
+    <strong style="font-size:16px;color:#FFD700;display:block;margin-bottom:4px;" id="storeClosedTitle">Sorry, We're Closed!</strong>
+    <p style="font-size:13px;color:#FFF;margin:0;" id="storeClosedSubText">We are not taking orders at the moment. Please check back when we are open for business.</p>
   </div>
+
+  <div id="storeHoursLabel" style="text-align:center; font-size:12px; color:var(--gold); font-weight:700; margin:8px 0 4px;">🕒 Operating Hours: Loading...</div>
 
 
 
@@ -1761,10 +1763,32 @@
           var openMins = parseInt(openParts[0] || '8', 10) * 60 + parseInt(openParts[1] || '0', 10);
           var closeMins = parseInt(closeParts[0] || '20', 10) * 60 + parseInt(closeParts[1], 10);
 
-          if (currentMins < openMins || currentMins >= closeMins) {
+          var hoursLabel = document.getElementById('storeHoursLabel');
+          var closedTitle = document.getElementById('storeClosedTitle');
+          var closedSub = document.getElementById('storeClosedSubText');
+          var closedIcon = document.getElementById('storeClosedIcon');
+
+          if (hoursLabel) {
+            hoursLabel.textContent = '🕒 Operating Hours: ' + openT + ' – ' + closeT;
+          }
+
+          var minsUntilOpen = openMins - currentMins;
+
+          if (currentMins < openMins) {
             shouldBeClosed = true;
-          } else if (currentMins >= (closeMins - soonMins) && currentMins < closeMins) {
-            isClosingSoon = true;
+            if (closedIcon) closedIcon.textContent = '⏳';
+            if (closedTitle) closedTitle.textContent = 'Store Opens Soon!';
+            if (closedSub) closedSub.textContent = 'We open today at ' + openT + ' (in ' + minsUntilOpen + ' minute' + (minsUntilOpen === 1 ? '' : 's') + ').';
+          } else if (currentMins >= closeMins) {
+            shouldBeClosed = true;
+            if (closedIcon) closedIcon.textContent = '🔴';
+            if (closedTitle) closedTitle.textContent = "Sorry, We're Closed!";
+            if (closedSub) closedSub.textContent = 'We are closed for the day. We open tomorrow at ' + openT + '.';
+          } else {
+            shouldBeClosed = false;
+            if (currentMins >= (closeMins - soonMins)) {
+              isClosingSoon = true;
+            }
           }
 
           isStoreClosed = shouldBeClosed;
