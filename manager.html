@@ -827,6 +827,46 @@
     /* Business Open / Closed Status & Operating Hours */
     var currentBusinessStatus = 'OPEN';
 
+    var currentForceStatus = null;
+
+    function toggleForceStatus(status) {
+      if (currentForceStatus === status) {
+        currentForceStatus = null;
+      } else {
+        currentForceStatus = status;
+      }
+      updateForceStatusUI();
+    }
+
+    function updateForceStatusUI() {
+      var btnOpen = document.getElementById('btnForceOpen');
+      var btnClosed = document.getElementById('btnForceClosed');
+      if (!btnOpen || !btnClosed) return;
+
+      if (currentForceStatus === 'OPEN') {
+        btnOpen.className = 'btn-sm btn-gold';
+        btnOpen.style.background = 'var(--gold-bright)';
+        btnOpen.style.color = '#111';
+        btnClosed.className = 'btn-sm btn-outline-gold';
+        btnClosed.style.background = 'transparent';
+        btnClosed.style.color = 'var(--gold-bright)';
+      } else if (currentForceStatus === 'CLOSED') {
+        btnClosed.className = 'btn-sm btn-danger';
+        btnClosed.style.background = '#DC3545';
+        btnClosed.style.color = '#FFF';
+        btnOpen.className = 'btn-sm btn-outline-gold';
+        btnOpen.style.background = 'transparent';
+        btnOpen.style.color = 'var(--gold-bright)';
+      } else {
+        btnOpen.className = 'btn-sm btn-outline-gold';
+        btnOpen.style.background = 'transparent';
+        btnOpen.style.color = 'var(--gold-bright)';
+        btnClosed.className = 'btn-sm btn-outline-gold';
+        btnClosed.style.background = 'transparent';
+        btnClosed.style.color = 'var(--gold-bright)';
+      }
+    }
+
     function loadStoreStatus() {
       fetch(DB_BASE + '/managerSettings/hours.json?t=' + Date.now(), { cache: 'no-store' })
         .then(function(r) { return r.ok ? r.json() : null; })
@@ -837,26 +877,36 @@
           var reason = '';
           var openT = hours.openTime || '08:00';
           var closeT = hours.closeTime || '20:00';
+          currentForceStatus = hours.forceStatus || null;
+          updateForceStatusUI();
 
-          var now = new Date();
-          var options = { timeZone: 'Africa/Johannesburg', hour12: false, hour: 'numeric', minute: 'numeric' };
-          var parts = new Intl.DateTimeFormat('en-US', options).formatToParts(now);
-          var currentHour = 0, currentMinute = 0;
-          parts.forEach(function(p) {
-            if (p.type === 'hour') currentHour = parseInt(p.value, 10);
-            if (p.type === 'minute') currentMinute = parseInt(p.value, 10);
-          });
-          var currentMins = currentHour * 60 + currentMinute;
-          var openParts = openT.split(':');
-          var closeParts = closeT.split(':');
-          var openMins = parseInt(openParts[0] || '8', 10) * 60 + parseInt(openParts[1] || '0', 10);
-          var closeMins = parseInt(closeParts[0] || '20', 10) * 60 + parseInt(closeParts[1] || '0', 10);
-
-          if (currentMins < openMins || currentMins >= closeMins) {
+          if (hours.forceStatus === 'OPEN') {
+            shouldBeClosed = false;
+            reason = '⚡ Force Open Now (Active)';
+          } else if (hours.forceStatus === 'CLOSED') {
             shouldBeClosed = true;
-            reason = '⏰ Operating Hours: Closed (' + openT + ' - ' + closeT + ')';
+            reason = '⚡ Force Closed Now (Active)';
           } else {
-            reason = '⏰ Operating Hours: Open (' + openT + ' - ' + closeT + ')';
+            var now = new Date();
+            var options = { timeZone: 'Africa/Johannesburg', hour12: false, hour: 'numeric', minute: 'numeric' };
+            var parts = new Intl.DateTimeFormat('en-US', options).formatToParts(now);
+            var currentHour = 0, currentMinute = 0;
+            parts.forEach(function(p) {
+              if (p.type === 'hour') currentHour = parseInt(p.value, 10);
+              if (p.type === 'minute') currentMinute = parseInt(p.value, 10);
+            });
+            var currentMins = currentHour * 60 + currentMinute;
+            var openParts = openT.split(':');
+            var closeParts = closeT.split(':');
+            var openMins = parseInt(openParts[0] || '8', 10) * 60 + parseInt(openParts[1] || '0', 10);
+            var closeMins = parseInt(closeParts[0] || '20', 10) * 60 + parseInt(closeParts[1] || '0', 10);
+
+            if (currentMins < openMins || currentMins >= closeMins) {
+              shouldBeClosed = true;
+              reason = '⏰ Operating Hours: Closed (' + openT + ' - ' + closeT + ')';
+            } else {
+              reason = '⏰ Operating Hours: Open (' + openT + ' - ' + closeT + ')';
+            }
           }
 
           currentBusinessStatus = shouldBeClosed ? 'CLOSED' : 'OPEN';
@@ -3460,7 +3510,13 @@
   <div id="storeHoursModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.88); z-index:10030; justify-content:center; align-items:center; padding:16px;">
     <div class="modal-card" style="max-width:420px;width:100%;background:#1C1C1C;padding:24px;border-radius:18px;border:2.5px solid var(--gold);box-shadow:0 16px 48px rgba(0,0,0,0.9);">
       <h3 style="color:var(--gold-bright);font-size:20px;font-weight:900;margin-bottom:12px;text-align:center;">⏰ Set Operating &amp; Closing Times</h3>
-      <p style="font-size:13px;color:#B8B8B8;margin-bottom:14px;text-align:center;">Configure store opening and closing times, and the "Closing Soon" notification window.</p>
+      <p style="font-size:13px;color:#B8B8B8;margin-bottom:14px;text-align:center;">Configure store opening and closing times, or toggle Open Now / Closed Now (press again to return to preset times).</p>
+
+      <!-- Quick Force Toggles -->
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button type="button" id="btnForceOpen" class="btn-sm btn-outline-gold" style="flex:1;padding:10px;font-weight:900;" onclick="toggleForceStatus('OPEN')">🟢 Open Now</button>
+        <button type="button" id="btnForceClosed" class="btn-sm btn-outline-gold" style="flex:1;padding:10px;font-weight:900;" onclick="toggleForceStatus('CLOSED')">🔴 Closed Now</button>
+      </div>
 
       <label style="font-size:12px;color:var(--gold);display:block;margin-bottom:4px;font-weight:700;">Opening Time:</label>
       <input type="time" id="managerOpenTime" value="08:00" style="width:100%;padding:10px;background:#0D0D0D;color:#FFF;border:1.5px solid var(--gold);border-radius:8px;margin-bottom:10px;font-size:15px;" />
