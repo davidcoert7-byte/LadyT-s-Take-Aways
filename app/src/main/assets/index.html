@@ -1729,13 +1729,13 @@
 
     var isStoreClosed = false;
     function checkCustomerBusinessStatus() {
-      fetch(DB_BASE + '/managerSettings.json?t=' + Date.now(), { cache: 'no-store' })
+      fetch(DB_BASE + '/managerSettings/hours.json?t=' + Date.now(), { cache: 'no-store' })
         .then(function(r) { return r.ok ? r.json() : null; })
-        .then(function(settings) {
+        .then(function(hours) {
           var closedBanner = document.getElementById('storeClosedBanner');
           var soonBanner = document.getElementById('closingSoonBanner');
 
-          if (!settings) {
+          if (!hours) {
             isStoreClosed = false;
             if (closedBanner) closedBanner.style.display = 'none';
             if (soonBanner) soonBanner.style.display = 'none';
@@ -1745,9 +1745,9 @@
           var shouldBeClosed = false;
           var isClosingSoon = false;
 
-          var openT = settings.openTime || '08:00';
-          var closeT = settings.closeTime || '20:00';
-          var soonMins = settings.closingSoonMins ? Number(settings.closingSoonMins) : 30;
+          var openT = hours.openTime || '08:00';
+          var closeT = hours.closeTime || '20:00';
+          var soonMins = hours.closingSoonMins ? Number(hours.closingSoonMins) : 30;
 
           var now = new Date();
           var options = { timeZone: 'Africa/Johannesburg', hour12: false, hour: 'numeric', minute: 'numeric' };
