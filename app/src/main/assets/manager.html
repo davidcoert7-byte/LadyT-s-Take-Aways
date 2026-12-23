@@ -837,30 +837,19 @@
           var reason = '';
           var openT = settings.openTime || '08:00';
           var closeT = settings.closeTime || '20:00';
-          var soonMins = settings.closingSoonMins ? Number(settings.closingSoonMins) : 30;
 
-          var autoSched = settings.autoSchedule ? !!settings.autoSchedule : false;
-          if (autoSched) {
-            var now = new Date();
-            var currentMins = now.getHours() * 60 + now.getMinutes();
-            var openParts = openT.split(':');
-            var closeParts = closeT.split(':');
-            var openMins = parseInt(openParts[0] || '8', 10) * 60 + parseInt(openParts[1] || '0', 10);
-            var closeMins = parseInt(closeParts[0] || '20', 10) * 60 + parseInt(closeParts[1] || '0', 10);
+          var now = new Date();
+          var currentMins = now.getHours() * 60 + now.getMinutes();
+          var openParts = openT.split(':');
+          var closeParts = closeT.split(':');
+          var openMins = parseInt(openParts[0] || '8', 10) * 60 + parseInt(openParts[1] || '0', 10);
+          var closeMins = parseInt(closeParts[0] || '20', 10) * 60 + parseInt(closeParts[1] || '0', 10);
 
-            if (currentMins < openMins || currentMins >= closeMins) {
-              shouldBeClosed = true;
-              reason = '⏰ Auto-Schedule: Outside Hours (' + openT + '-' + closeT + ')';
-            } else {
-              reason = '⏰ Auto-Schedule: Within Hours (' + openT + '-' + closeT + ')';
-            }
+          if (currentMins < openMins || currentMins >= closeMins) {
+            shouldBeClosed = true;
+            reason = '⏰ Operating Hours: Closed (' + openT + ' - ' + closeT + ')';
           } else {
-            if (String(settings.businessStatus || '').toUpperCase() === 'CLOSED') {
-              shouldBeClosed = true;
-              reason = '🔴 Manual Status: Closed';
-            } else {
-              reason = '🟢 Manual Status: Open';
-            }
+            reason = '⏰ Operating Hours: Open (' + openT + ' - ' + closeT + ')';
           }
 
           currentBusinessStatus = shouldBeClosed ? 'CLOSED' : 'OPEN';
