@@ -839,12 +839,8 @@
           var closeT = settings.closeTime || '20:00';
           var soonMins = settings.closingSoonMins ? Number(settings.closingSoonMins) : 30;
 
-          var isOverride = (settings.isOverride === true || settings.isOverride === 'true' || settings.isOverride === 1 || (settings.override && settings.override.isOverride));
-          if (isOverride) {
-            var stat = String(settings.overrideStatus || (settings.override && settings.override.overrideStatus) || settings.businessStatus || 'OPEN').toUpperCase();
-            shouldBeClosed = (stat === 'CLOSED');
-            reason = '⚡ Manual Override (' + stat + ')';
-          } else if (settings.autoSchedule) {
+          var autoSched = settings.autoSchedule ? !!settings.autoSchedule : false;
+          if (autoSched) {
             var now = new Date();
             var currentMins = now.getHours() * 60 + now.getMinutes();
             var openParts = openT.split(':');
