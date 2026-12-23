@@ -1727,53 +1727,49 @@
 
     var isStoreClosed = false;
     function checkCustomerBusinessStatus() {
-      Promise.all([
-        fetch(DB_BASE + '/managerSettings/businessStatus.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
-        fetch(DB_BASE + '/managerSettings/hours.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; })
-      ]).then(function(results) {
-        var manualStatus = results[0];
-        var hours = results[1];
+      fetch(DB_BASE + '/managerSettings.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(settings) {
+          var closedBanner = document.getElementById('storeClosedBanner');
+          var soonBanner = document.getElementById('closingSoonBanner');
 
-        var closedBanner = document.getElementById('storeClosedBanner');
-        var soonBanner = document.getElementById('closingSoonBanner');
+          if (!settings) {
+            isStoreClosed = false;
+            if (closedBanner) closedBanner.style.display = 'none';
+            if (soonBanner) soonBanner.style.display = 'none';
+            return;
+          }
 
-        var shouldBeClosed = false;
-        var isClosingSoon = false;
+          var shouldBeClosed = false;
+          var isClosingSoon = false;
 
-        var openT = (hours && hours.openTime) ? hours.openTime : '08:00';
-        var closeT = (hours && hours.closeTime) ? hours.closeTime : '20:00';
-        var soonMins = (hours && hours.closingSoonMins) ? Number(hours.closingSoonMins) : 30;
-        var autoSched = hours ? !!hours.autoSchedule : false;
+          var openT = settings.openTime || '08:00';
+          var closeT = settings.closeTime || '20:00';
+          var soonMins = settings.closingSoonMins ? Number(settings.closingSoonMins) : 30;
 
-        if (autoSched) {
           var now = new Date();
           var currentMins = now.getHours() * 60 + now.getMinutes();
           var openParts = openT.split(':');
           var closeParts = closeT.split(':');
-          var openMins = parseInt(openParts[0], 10) * 60 + parseInt(openParts[1], 10);
-          var closeMins = parseInt(closeParts[0], 10) * 60 + parseInt(closeParts[1], 10);
+          var openMins = parseInt(openParts[0] || '8', 10) * 60 + parseInt(openParts[1] || '0', 10);
+          var closeMins = parseInt(closeParts[0] || '20', 10) * 60 + parseInt(closeParts[1], 10);
 
           if (currentMins < openMins || currentMins >= closeMins) {
             shouldBeClosed = true;
           } else if (currentMins >= (closeMins - soonMins) && currentMins < closeMins) {
             isClosingSoon = true;
           }
-        } else {
-          if (manualStatus && String(manualStatus).toUpperCase() === 'CLOSED') {
-            shouldBeClosed = true;
-          }
-        }
 
-        isStoreClosed = shouldBeClosed;
-        if (closedBanner) closedBanner.style.display = shouldBeClosed ? 'block' : 'none';
-        if (soonBanner) {
-          soonBanner.style.display = (!shouldBeClosed && isClosingSoon) ? 'block' : 'none';
-          if (soonBanner && isClosingSoon) {
-            var textEl = document.getElementById('closingSoonText');
-            if (textEl) textEl.textContent = '⚠️ Closing Soon! We close at ' + closeT + '. Order now!';
+          isStoreClosed = shouldBeClosed;
+          if (closedBanner) closedBanner.style.display = shouldBeClosed ? 'block' : 'none';
+          if (soonBanner) {
+            soonBanner.style.display = (!shouldBeClosed && isClosingSoon) ? 'block' : 'none';
+            if (soonBanner && isClosingSoon) {
+              var textEl = document.getElementById('closingSoonText');
+              if (textEl) textEl.textContent = '⚠️ Closing Soon! We close at ' + closeT + '. Order now!';
+            }
           }
-        }
-      }).catch(function() {});
+        }).catch(function() {});
     }
     checkCustomerBusinessStatus();
 
