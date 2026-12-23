@@ -828,15 +828,15 @@
     var currentBusinessStatus = 'OPEN';
 
     function loadStoreStatus() {
-      fetch(DB_BASE + '/managerSettings.json?t=' + Date.now(), { cache: 'no-store' })
+      fetch(DB_BASE + '/managerSettings/hours.json?t=' + Date.now(), { cache: 'no-store' })
         .then(function(r) { return r.ok ? r.json() : null; })
-        .then(function(settings) {
-          if (!settings) return;
+        .then(function(hours) {
+          if (!hours) return;
 
           var shouldBeClosed = false;
           var reason = '';
-          var openT = settings.openTime || '08:00';
-          var closeT = settings.closeTime || '20:00';
+          var openT = hours.openTime || '08:00';
+          var closeT = hours.closeTime || '20:00';
 
           var now = new Date();
           var options = { timeZone: 'Africa/Johannesburg', hour12: false, hour: 'numeric', minute: 'numeric' };
@@ -910,9 +910,16 @@
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(hoursPayload)
+      }).catch(function() {});
+
+      fetch(DB_BASE + '/managerSettings.json', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(hoursPayload)
       }).then(function() {
         alert('⏰ Operating hours and schedule saved & synced successfully!');
         closeStoreHoursModal();
+        loadStoreStatus();
       }).catch(function(err) {
         alert('Failed to save hours: ' + err.message);
       });
