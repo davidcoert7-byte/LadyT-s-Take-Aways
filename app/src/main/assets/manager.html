@@ -1,0 +1,3600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>👑 Lady T Manager App</title>
+  <style>
+    :root {
+      --bg: #0D0D0D;
+      --surface: #171717;
+      --card: #1C1C1C;
+      --gold: #D4AF37;
+      --gold-bright: #F4C430;
+      --green: #25D366;
+      --text: #FFFFFF;
+      --muted: #B8B8B8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
+
+    header {
+      position: relative;
+      background: radial-gradient(circle at top, rgba(212, 175, 55, 0.16), #0D0D0D 70%);
+      color: var(--gold-bright);
+      padding: 26px 16px 22px;
+      text-align: center;
+      border-bottom: 1px solid #2A2412;
+    }
+    .header-actions {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-sync-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(212, 175, 55, 0.7);
+      background: #171717;
+      color: var(--gold-bright);
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dots-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 46px;
+      background: #1C1C1C;
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 8px;
+      min-width: 250px;
+      z-index: 10001;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.95);
+      font-size: 13px;
+    }
+    .dots-dropdown.show { display: block !important; }
+    .spin-animation { animation: spin 0.8s linear infinite; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .btn-back-floating-bottom-left {
+      position: fixed;
+      bottom: 18px;
+      left: 16px;
+      z-index: 999;
+      background: #1C1C1C;
+      color: var(--gold-bright);
+      border: 2px solid var(--gold);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.7);
+    }
+    .btn-exit-red-bottom {
+      position: fixed;
+      bottom: 18px;
+      right: 16px;
+      z-index: 999;
+      background: #DC3545;
+      color: #FFFFFF;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(220, 53, 69, 0.45);
+    }
+
+    .hero-pill {
+      display: inline-block;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(212, 175, 55, 0.08);
+      color: var(--gold-bright);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    header h1 { font-size: 26px; font-weight: 900; margin-bottom: 4px; color: #FFFFFF; }
+    header h1 span { color: var(--gold-bright); }
+    header p { font-size: 13px; color: var(--muted); }
+
+    /* Live Alert Banner */
+    #liveAlertBanner {
+      display: none;
+      max-width: 840px;
+      margin: 14px auto 0;
+      padding: 0 15px;
+    }
+    .alert-inner {
+      background: rgba(255, 42, 42, 0.16);
+      border: 1.5px solid #FF3B3B;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #FFD6D6;
+    }
+
+    /* Summary & Ringtone Bar */
+    .summary-box { max-width: 840px; margin: 16px auto 0; padding: 0 15px; }
+    .summary-card { background: var(--surface); border: 1px solid #2E2818; border-radius: 14px; padding: 14px 16px; }
+    .summary-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+    .summary-title { font-size: 13px; font-weight: 800; color: var(--gold-bright); text-transform: uppercase; letter-spacing: 0.6px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat-tile { background: #121212; border: 1px solid #2A2412; border-radius: 10px; padding: 12px 8px; text-align: center; }
+    .stat-val { font-size: 18px; font-weight: 900; color: var(--gold-bright); margin-bottom: 3px; }
+    .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; max-width: 840px; margin: 16px auto 0; padding: 0 15px; flex-wrap: wrap; }
+    .tab-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 11px 10px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(212, 175, 55, 0.5);
+      background: var(--surface);
+      color: var(--gold-bright);
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--gold-bright); color: #111111; border-color: var(--gold-bright); }
+
+    .container { max-width: 840px; margin: 18px auto 0; padding: 0 15px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+    .toolbar h2 { font-size: 18px; color: var(--gold-bright); font-weight: 800; }
+
+    /* Order & Review Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid #2E2818;
+      border-left: 4px solid var(--gold-bright);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .order-customer { font-size: 16px; font-weight: 800; color: #FFFFFF; }
+    .badge {
+      font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 20px;
+      background: rgba(212, 175, 55, 0.14); color: var(--gold-bright); border: 1px solid rgba(212, 175, 55, 0.5);
+    }
+    .badge.COMPLETED { background: rgba(37, 211, 102, 0.15); color: #5CE68A; border-color: #25D366; }
+    .order-items { white-space: pre-line; font-size: 14px; color: #E2E2E2; margin: 8px 0; line-height: 1.5; }
+    .order-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: 12px; }
+    .order-meta .total-val { color: var(--gold-bright); font-weight: 800; font-size: 14px; }
+    .order-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-sm { padding: 8px 12px; border-radius: 8px; border: none; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-gold { background: var(--gold-bright); color: #111111; }
+    .btn-green { background: var(--green); color: #0B1F12; }
+    .btn-outline-gold { background: transparent; color: var(--gold-bright); border: 1px solid rgba(212, 175, 55, 0.65); }
+    .btn-danger { background: rgba(220, 53, 69, 0.15); color: #FF8A95; border: 1px solid rgba(220, 53, 69, 0.45); }
+
+    /* Live Moving Red Border on Active Status in Live Orders */
+    @keyframes liveRedPulse {
+      0%   { box-shadow: 0 0 0 2px #FF2A2A, 0 0 8px rgba(255, 42, 42, 0.85); }
+      50%  { box-shadow: 0 0 0 3px #FF5555, 0 0 16px rgba(255, 42, 42, 1); }
+      100% { box-shadow: 0 0 0 2px #FF2A2A, 0 0 8px rgba(255, 42, 42, 0.85); }
+    }
+    @property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+    @keyframes rotateRedBorder { to { --angle: 360deg; } }
+    .btn-live-status { position: relative; border: 2px solid #FF2A2A !important; animation: liveRedPulse 1.1s infinite ease-in-out; }
+    .btn-live-status::after {
+      content: ''; position: absolute; inset: -3px; border-radius: 10px; padding: 2px;
+      background: conic-gradient(from var(--angle), #FF2A2A 0deg, transparent 90deg, #FF2A2A 180deg, transparent 270deg);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+      animation: rotateRedBorder 1.4s linear infinite; pointer-events: none;
+    }
+
+    /* Themes */
+    body.theme-royal-navy { --bg: #0A0F1D; --surface: #10182E; --card: #172240; --gold: #4C82EF; --gold-bright: #6EA8FE; }
+    body.theme-emerald-green { --bg: #081C10; --surface: #0E2919; --card: #153A24; --gold: #2ECC71; --gold-bright: #52BE80; }
+    body.theme-velvet-ruby { --bg: #1C0A0E; --surface: #2E1016; --card: #401820; --gold: #E74C3C; --gold-bright: #EC7063; }
+
+    /* Menu Customiser */
+    .add-box {
+      background: var(--surface); border: 1px solid #2E2818; border-radius: 14px; padding: 14px; margin-bottom: 18px;
+      display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; align-items: center;
+    }
+    @media (max-width: 640px) { .add-box { grid-template-columns: 1fr; } }
+    .add-box input, .add-box select, .pic-card input, .pic-card select, .reply-row input {
+      width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #3A321D;
+      background: #0D0D0D; color: #FFFFFF; font-size: 13px;
+    }
+    .pic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .pic-card {
+      background: var(--card); border: 1px solid #2E2818; border-top: 3px solid var(--gold-bright);
+      border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .pic-preview {
+      height: 115px; border-radius: 10px; border: 1px dashed #443B22; background-color: #111111;
+      background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center;
+      color: #777777; font-size: 12px;
+    }
+    .pic-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pic-actions button { flex: 1; }
+    .status-msg { font-size: 12px; color: #5CE68A; min-height: 16px; font-weight: 600; }
+
+    /* Reply Row in Reviews */
+    .reply-row { display: flex; gap: 8px; margin-top: 10px; }
+    .reply-box { margin-top: 8px; padding: 8px 10px; background: #121212; border-left: 3px solid var(--gold); border-radius: 6px; font-size: 13px; color: #E8D595; }
+
+    /* Modals */
+    #slipModal, #ringtoneModal {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.84); z-index: 10000; justify-content: center; align-items: center; padding: 16px;
+    }
+    .slip-wrapper, .ring-box { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 10px; }
+    .ring-box { background: #1C1C1C; border: 2px solid var(--gold); border-radius: 16px; padding: 20px; }
+    .ring-box h3 { color: var(--gold-bright); margin-bottom: 6px; }
+    .ring-box label { font-size: 12px; color: var(--gold-bright); font-weight: 700; margin-top: 6px; display: block; }
+    .ring-box select, .ring-box input { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid var(--gold); background: #0D0D0D; color: #fff; font-size: 13px; }
+    .till-slip {
+      background: #FFFFFF; color: #111111; padding: 20px 18px; border-radius: 4px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6); font-family: "Courier New", Courier, monospace;
+      font-size: 13px; line-height: 1.45; border-top: 6px dotted #222222; border-bottom: 6px dotted #222222;
+    }
+    .till-slip * { font-family: "Courier New", Courier, monospace; color: #111111; }
+    .slip-center { text-align: center; }
+    .slip-title { font-size: 15px; font-weight: 900; }
+    .slip-divider { border-top: 1px dashed #333333; margin: 10px 0; }
+    .slip-row { display: flex; justify-content: space-between; gap: 8px; }
+    .slip-items { white-space: pre-line; margin: 6px 0; font-size: 13px; }
+    .slip-total { font-size: 16px; font-weight: 900; margin-top: 6px; }
+    .slip-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .slip-actions button { flex: 1; padding: 10px; border-radius: 8px; font-weight: 800; cursor: pointer; border: none; font-size: 12px; }
+
+    @media print {
+      body * { visibility: hidden; }
+      .till-slip, .till-slip * { visibility: visible; }
+      .till-slip { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; }
+    }
+
+    .tab-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .tab-badge {
+      display: none;
+      background: #FF2A2A;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 900;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .tab-badge.show { display: inline-flex; }
+
+    /* Top Selling Items Graph */
+    .chart-card {
+      display: none;
+      background: var(--surface);
+      border: 1px solid #2E2818;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-top: 12px;
+    }
+    .chart-card.show { display: block; }
+    .chart-row {
+      margin-bottom: 10px;
+    }
+    .chart-row:last-child { margin-bottom: 0; }
+    .chart-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #EAEAEA;
+    }
+    .chart-qty { color: var(--gold-bright); font-weight: 800; }
+    .chart-track {
+      width: 100%;
+      height: 10px;
+      background: #101010;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #2A2412;
+    }
+    .chart-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #D4AF37, #FFD700);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .chart-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .chart-tab-btn {
+      flex: 1; padding: 6px 8px; border-radius: 8px; border: 1px solid #3A321D;
+      background: #121212; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .chart-tab-btn.active { background: var(--gold-bright); color: #111111; border-color: var(--gold-bright); }
+    .chart-period-summary {
+      display: flex; justify-content: space-between; font-size: 12px; color: #EAEAEA;
+      background: #121212; border: 1px solid #2A2412; border-radius: 8px; padding: 8px 10px; margin-bottom: 12px;
+    }
+    .chart-period-summary b { color: var(--gold-bright); }
+
+    .chat-icon-btn {
+      background: #1A1A1A; border: 1px solid var(--gold); color: var(--gold-bright);
+      border-radius: 8px; padding: 8px 11px; font-size: 16px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .chat-icon-btn:hover { background: #2A2412; }
+    .chat-attach-bar {
+      padding: 6px 12px; background: #18150D; border-top: 1px solid #2E2818;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; color: #F4C430;
+    }
+    .chat-img-thumb {
+      max-width: 190px; max-height: 170px; border-radius: 8px; display: block;
+      margin-top: 6px; border: 1px solid #444; cursor: pointer; object-fit: cover;
+    }
+    .chat-file-chip {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 6px;
+      padding: 6px 10px; border-radius: 8px; background: #0D0D0D; border: 1px solid #D4AF37;
+      color: #FFD700; font-size: 12px; text-decoration: none; word-break: break-all;
+    }
+    #callModal, #incomingCallModal {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.92); z-index: 10020; justify-content: center; align-items: center; padding: 16px;
+    }
+    .call-box {
+      background: #141414; border: 2px solid #F4C430; border-radius: 18px;
+      width: 100%; max-width: 420px; padding: 16px; display: flex; flex-direction: column;
+      align-items: center; gap: 12px; box-shadow: 0 10px 40px rgba(244,196,48,0.22);
+    }
+    .call-video-wrap {
+      position: relative; width: 100%; height: 300px; background: #080808;
+      border-radius: 12px; overflow: hidden; border: 1px solid #2E2818;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #remoteVideo { width: 100%; height: 100%; object-fit: cover; background: #080808; }
+    #localVideo {
+      position: absolute; bottom: 10px; right: 10px; width: 92px; height: 124px;
+      object-fit: cover; border-radius: 10px; border: 2px solid #F4C430; background: #1A1A1A;
+    }
+    .call-audio-avatar {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 8px; color: #FFD700; font-size: 46px;
+    }
+    .call-controls { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; width: 100%; }
+    .call-btn {
+      padding: 10px 16px; border-radius: 999px; border: 1px solid #444;
+      background: #222; color: #FFF; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .call-btn-end { background: #D93838; border-color: #FF5252; color: #FFF; }
+    .call-btn-answer { background: #25D366; border-color: #25D366; color: #0B1F12; }
+
+
+    /* Contacts Directory (Add-to-Contacts Look) */
+    .contact-search {
+      width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #3A321D;
+      background: #101010; color: #FFF; font-size: 13px; margin-bottom: 12px;
+    }
+    .contact-form-card {
+      display: none; background: #18150D; border: 1px solid var(--gold);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+    }
+    .contact-form-card.show { display: block; }
+    .contact-form-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;
+    }
+    @media (max-width: 560px) { .contact-form-grid { grid-template-columns: 1fr; } }
+    .contact-form-grid input, .contact-form-grid textarea {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #3A321D;
+      background: #0D0D0D; color: #FFF; font-size: 13px; font-family: inherit;
+    }
+    .contact-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--surface); border: 1px solid #2E2818; border-radius: 14px;
+      padding: 12px 14px; margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .contact-left { display: flex; align-items: center; gap: 12px; min-width: 210px; flex: 1; }
+    .contact-avatar {
+      width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--gold); background: #2A2412; color: var(--gold-bright);
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; flex-shrink: 0;
+    }
+    .contact-info { display: flex; flex-direction: column; gap: 2px; }
+    .contact-name { font-size: 15px; font-weight: 800; color: #FFF; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .contact-phone { font-size: 13px; color: var(--gold-bright); font-weight: 700; }
+    .contact-meta { font-size: 11px; color: var(--muted); }
+    .contact-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .tier-pill {
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: #101010; border: 1px solid currentColor;
+    }
+
+  </style>
+</head>
+<body>
+
+  <header>
+    <div style="position: absolute; top: 14px; left: 14px; z-index: 10000;">
+      <button class="btn-sync-icon" id="syncIconBtn" title="Sync All Data" onclick="syncAllData(this)">🔄</button>
+    </div>
+    <div class="header-actions" style="position: absolute; top: 14px; right: 14px;">
+      <div style="position: relative;" onclick="event.stopPropagation();">
+        <button class="btn-sync-icon" title="Menu" onclick="toggleManagerMenu(event)">⋮</button>
+        <div id="managerDropdownMenu" class="dots-dropdown" onclick="event.stopPropagation();">
+
+          <div style="border-bottom:1px solid #2A2412; padding-bottom:6px; margin-bottom:6px;">
+            <button class="btn-sm btn-outline-gold" style="width:100%; text-align:left; display:flex; justify-content:space-between; align-items:center;" onclick="toggleSubMenu('managerThemeSubMenu')"><span>🎨 Settings for Theme</span><span>▼</span></button>
+            <div id="managerThemeSubMenu" style="display:none; padding-top:6px; padding-left:6px; flex-direction:column; gap:4px;">
+              <button class="btn-sm btn-outline-gold" style="width:100%; text-align:left;" onclick="setTheme('dark-gold'); closeManagerMenu();">👑 Dark Gold Theme</button>
+              <button class="btn-sm btn-outline-gold" style="width:100%; text-align:left;" onclick="setTheme('royal-navy'); closeManagerMenu();">⚓ Royal Navy Theme</button>
+              <button class="btn-sm btn-outline-gold" style="width:100%; text-align:left;" onclick="setTheme('emerald-green'); closeManagerMenu();">🌿 Emerald Green Theme</button>
+              <button class="btn-sm btn-outline-gold" style="width:100%; text-align:left;" onclick="setTheme('velvet-ruby'); closeManagerMenu();">🍷 Velvet Ruby Theme</button>
+            </div>
+          </div>
+
+          <div style="border-bottom:1px solid #2A2412; padding-bottom:6px; margin-bottom:6px;">
+            <button class="btn-sm btn-outline-gold" style="width:100%; text-align:left; display:flex; justify-content:space-between; align-items:center;" onclick="openRingtoneModal(); closeManagerMenu();"><span>🔔 Settings for Ringtone</span></button>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:4px;">
+            <button class="btn-sm btn-gold" style="width:100%; text-align:left; font-weight:800; margin-bottom:4px;" onclick="openRoleSwitchModal(); closeManagerMenu();">👤 Switch Role (<span id="roleMenuText">Owner Mode</span>)</button>
+            <button class="btn-sm btn-outline-gold" style="width:100%; text-align:left;" onclick="openSyncTimerModal(); closeManagerMenu();">⏱️ Settings for Sync Timer</button>
+            <button class="btn-sm btn-outline-gold" style="width:100%; text-align:left;" onclick="openManagerOrderHistory(); closeManagerMenu();">📜 Order History Log</button>
+            <button id="menuSettingsMenuItem" class="btn-sm btn-outline-gold" style="width:100%; text-align:left;" onclick="switchTab('menuPanel', document.querySelectorAll('.tab-btn')[5]); closeManagerMenu();">🍔 Settings for Menu (Edit, Pics, Prices)</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <div class="hero-pill">LADY T HOUSE TAKEAWAYS</div>
+    <span id="roleHeaderBadge" class="hero-pill" style="margin-left:6px;background:rgba(212,175,55,0.2);">👑 Owner Mode</span>
+    <h1>👑 Manager <span>Dashboard</span></h1>
+    <p>Live Orders, Reviews, Customisable Menu &amp; Shareable Slips</p>
+    <div style="margin-top:10px; display:inline-flex; flex-direction:column; align-items:center; gap:2px; padding:6px 14px; border-radius:12px; font-weight:900; font-size:12px; background:rgba(37,211,102,0.15); border:1px solid #25D366; color:#5CE68A;">
+      <span id="storeStatusHeaderText">🟢 Store is OPEN for Business</span>
+      <span id="storeStatusSubText" style="font-size:10px; font-weight:600; opacity:0.85;">(Loading status...)</span>
+    </div>
+  </header>
+
+  <div id="liveAlertBanner">
+    <div class="alert-inner">
+      <span id="liveAlertText">🔔 Live Order, Review, Message &amp; Call Alerts Active</span>
+      <button class="btn-sm btn-gold" onclick="dismissAlert()">OK</button>
+    </div>
+  </div>
+
+  <!-- Today's Business Summary -->
+  <section class="summary-box">
+    <div class="summary-card">
+      <div class="summary-top" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <button type="button" id="toggleChartBtn" class="btn-sm btn-outline-gold" style="flex:1;min-width:140px;" onclick="toggleTopSellingChart()">📈 Top Selling Items ▼</button>
+        <button type="button" id="storeHoursBtn" class="btn-sm btn-gold" style="font-weight:900;flex:1;min-width:160px;" onclick="openStoreHoursModal()">⏰ Set Business Hours</button>
+      </div>
+      <div class="summary-grid">
+        <div class="stat-tile"><div id="statTodaySales" class="stat-val">R0.00</div><div class="stat-lbl">Today's Sales</div></div>
+        <div class="stat-tile"><div id="statTodayOrders" class="stat-val">0</div><div class="stat-lbl">Today's Orders</div></div>
+        <div class="stat-tile"><div id="statPendingOrders" class="stat-val">0</div><div class="stat-lbl">Pending Orders</div></div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="summary-top" style="margin-bottom:10px;">
+        <span class="summary-title">📈 Top Selling Items &amp; Production</span>
+      </div>
+      <div class="chart-tabs">
+        <button type="button" class="chart-tab-btn active" onclick="setChartPeriod('today', this)">Today</button>
+        <button type="button" class="chart-tab-btn" onclick="setChartPeriod('week', this)">Weekly</button>
+        <button type="button" class="chart-tab-btn" onclick="setChartPeriod('overall', this)">Overall</button>
+      </div>
+      <div id="chartPeriodSummary" class="chart-period-summary">
+        <span>Orders: <b>0</b> · Items: <b>0</b></span>
+        <span>Sales: <b>R0.00</b></span>
+      </div>
+      <div id="topSellingChart" style="font-size:12px;color:#B8B8B8;">No production recorded for this period yet.</div>
+    </div>
+  </section>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('ordersPanel', this)">📦 Live Orders <span id="badgeLive" class="tab-badge"></span></button>
+    <button class="tab-btn" onclick="switchTab('finishedPanel', this)">✅ Finished Orders <span id="badgeFinished" class="tab-badge"></span></button>
+    <button class="tab-btn" onclick="switchTab('messagesPanel', this)">💬 Messages <span id="badgeMessages" class="tab-badge"></span></button>
+    <button class="tab-btn" onclick="switchTab('contactsPanel', this)">📇 Contacts <span id="badgeContacts" class="tab-badge"></span></button>
+    <button class="tab-btn" onclick="switchTab('reviewsPanel', this)">⭐ Reviews <span id="badgeReviews" class="tab-badge"></span></button>
+    <button id="tabAdvertsBtn" class="tab-btn" onclick="switchTab('advertsPanel', this); loadAdverts();">📹 Video Adverts</button>
+    <button id="tabGoLiveBtn" class="tab-btn" style="background:#B30000;color:#FFF;font-weight:900;" onclick="openManagerGoLiveModal()">🔴 GO LIVE</button>
+  </div>
+
+  <div class="container">
+    <!-- Video Adverts Manager Panel -->
+    <div id="advertsPanel" class="panel">
+      <div class="toolbar" style="flex-wrap:wrap;gap:8px;">
+        <h2>📢 Promo Videos &amp; Video Adverts Studio</h2>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-sm btn-outline-gold" onclick="switchTab('ordersPanel', document.querySelectorAll('.tab-btn')[0])">↩ Return</button>
+          <button type="button" class="btn-sm btn-gold" onclick="openAddAdvertForm()">➕ Post / Add New Advert</button>
+        </div>
+      </div>
+
+      <!-- Add Video Advert Form with Voiceover & Studio Editing -->
+      <div id="advertFormCard" class="contact-form-card" style="display:none;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="color:var(--gold-bright);font-size:15px;">📹 Studio Advert Editor &amp; Voiceover</strong>
+          <button type="button" class="btn-sm btn-outline-gold" onclick="closeAdvertForm()">✖ Cancel</button>
+        </div>
+
+        <label style="font-size:12px;color:var(--gold-bright);font-weight:700;display:block;">Advert Title *</label>
+        <input type="text" id="advertTitleInput" placeholder="e.g. 🔥 Friday Special Sizzling Combo!" style="width:100%;padding:8px;background:#000;color:#FFF;border:1px solid var(--gold);border-radius:6px;margin:4px 0 10px;" required />
+
+        <label style="font-size:12px;color:var(--gold-bright);font-weight:700;display:block;">Promo Description / Offer</label>
+        <input type="text" id="advertDescInput" placeholder="e.g. Get a free drink with 2x Vienna &amp; Chips today only!" style="width:100%;padding:8px;background:#000;color:#FFF;border:1px solid var(--gold);border-radius:6px;margin:4px 0 10px;" />
+
+        <label style="font-size:12px;color:var(--gold-bright);font-weight:700;display:block;">Select Video File (.mp4 / .webm)</label>
+        <input type="file" id="advertVideoFileInput" accept="video/*" onchange="previewAdvertVideo(this)" style="font-size:12px;color:#B8B8B8;margin-bottom:8px;" />
+        <video id="advertVideoPreview" controls style="display:none;width:100%;max-height:200px;border-radius:8px;background:#000;margin-bottom:10px;"></video>
+
+        <!-- Studio Editing Controls -->
+        <div style="background:#111;border:1px solid #333;border-radius:10px;padding:12px;margin-bottom:12px;">
+          <strong style="color:var(--gold-bright);font-size:13px;display:block;margin-bottom:8px;">🎬 Clip Sound &amp; Voiceover Studio:</strong>
+
+          <label style="font-size:12px;color:#AAA;display:block;margin-bottom:4px;">Background Sound Preset:</label>
+          <select id="advertSoundPreset" style="width:100%;padding:8px;background:#000;color:#FFF;border:1px solid var(--gold);border-radius:6px;margin-bottom:10px;">
+            <option value="original">🔊 Keep Original Video Audio</option>
+            <option value="upbeat">🎵 Upbeat Beats (Synthetic Rhythm)</option>
+            <option value="energetic">⚡ High Energy Promo Beeps</option>
+            <option value="mute">🔇 Mute Original Video Audio</option>
+          </select>
+
+          <label style="font-size:12px;color:#AAA;display:block;margin-bottom:4px;">🎙️ Record Live Voiceover:</label>
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+            <button type="button" id="btnRecordVoiceover" class="btn-sm btn-gold" onclick="toggleVoiceoverRecording()">🎙️ Start Recording Voiceover</button>
+            <span id="recordingTimer" style="font-size:12px;color:#FF5555;font-weight:700;display:none;">🔴 0s</span>
+          </div>
+          <audio id="voiceoverAudioPreview" controls style="display:none;width:100%;height:36px;margin-bottom:8px;"></audio>
+
+          <label style="font-size:12px;color:#AAA;display:block;margin-bottom:4px;">📅 Advert Expiration Duration:</label>
+          <select id="advertExpiryDays" style="width:100%;padding:8px;background:#000;color:#FFF;border:1px solid var(--gold);border-radius:6px;">
+            <option value="3" selected>3 Days (Recommended Default)</option>
+            <option value="1">1 Day (Flash Promo)</option>
+            <option value="7">7 Days (Full Week)</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn-sm btn-gold" style="width:100%;padding:11px;font-weight:800;" onclick="publishVideoAdvert()">📢 Publish Video Advert to Website</button>
+      </div>
+
+      <div id="advertsList"><div class="card">Loading video adverts...</div></div>
+    </div>
+
+    <!-- Live Orders -->
+    <div id="ordersPanel" class="panel active">
+      <div class="toolbar" style="flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <h2>Active Orders</h2>
+          <span id="cloudSyncStatus" style="font-size:11px;color:#5CE68A;font-weight:700;">🟢 Connecting...</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-sm btn-outline-gold" onclick="openStoreHoursModal()">⏰ Set Hours</button>
+          <button type="button" class="btn-sm btn-outline-gold" onclick="loadOrders(); alert('🔄 Force synced with cloud!');">🔄 Force Sync</button>
+        </div>
+      </div>
+      <div id="ordersList"><div class="card">Loading orders...</div></div>
+    </div>
+
+    <!-- Finished Orders -->
+    <div id="finishedPanel" class="panel">
+      <div class="toolbar">
+        <h2>Finished Orders</h2>
+      </div>
+      <div id="finishedList"><div class="card">Loading finished orders...</div></div>
+    </div>
+
+    <!-- Messages (Live In-App Chat) -->
+    <div id="messagesPanel" class="panel">
+      <div class="toolbar">
+        <h2>Customer Messages (Live In-App Chat)</h2>
+      </div>
+      <div id="messagesList"><div class="card">Loading messages...</div></div>
+    </div>
+
+    <!-- Customer Directory (Contacts) -->
+    <div id="contactsPanel" class="panel">
+      <div class="toolbar">
+        <h2>Customer Directory (<span id="contactsCount">0</span>)</h2>
+        <button type="button" class="btn-sm btn-gold" onclick="openAddContactForm()">➕ Add Contact</button>
+      </div>
+
+      <div id="contactFormCard" class="contact-form-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong id="contactFormTitle" style="color:var(--gold-bright);font-size:15px;">➕ Add New Contact</strong>
+          <button type="button" class="btn-sm btn-outline-gold" onclick="closeContactForm()">✖ Cancel</button>
+        </div>
+        <input type="hidden" id="editContactKey" value="" />
+        <div style="display:flex;align-items:center;gap:12px;margin-top:12px;">
+          <img id="contactFormPhotoPreview" class="contact-avatar" style="display:none;" alt="Contact" />
+          <div id="contactFormAvatarPlaceholder" class="contact-avatar">👤</div>
+          <div>
+            <input type="file" id="contactPhotoInput" accept="image/*" style="display:none;" onchange="handleContactPhotoSelect(this)" />
+            <button type="button" class="btn-sm btn-outline-gold" onclick="document.getElementById('contactPhotoInput').click()">📷 Choose Photo</button>
+          </div>
+        </div>
+        <div class="contact-form-grid">
+          <input type="text" id="contactNameInput" placeholder="Full Name *" />
+          <input type="tel" id="contactPhoneInput" placeholder="Phone (e.g. 062 123 1234) *" />
+        </div>
+        <div style="margin-top:10px;">
+          <input type="text" id="contactNotesInput" style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid #3A321D;background:#0D0D0D;color:#FFF;font-size:13px;" placeholder="Notes / Address (optional)" />
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn-sm btn-gold" onclick="saveManagerContact()">💾 Save Contact</button>
+        </div>
+      </div>
+
+      <input type="text" id="contactSearchInput" class="contact-search" placeholder="🔍 Search contacts by name or phone..." oninput="renderContactsPanel()" />
+      <div id="contactsList"><div class="card">Loading customer directory...</div></div>
+    </div>
+
+    <!-- Reviews -->
+    <div id="reviewsPanel" class="panel">
+      <div class="toolbar">
+        <h2>Customer Reviews (Live Alerts)</h2>
+        <a href="https://www.google.com/maps/place/Lady+T's+Take-aways/@-34.0145161,18.7249805,17z/data=!4m16!1m7!3m6!1s0x1dcc4d97f32cc863:0xf67bf304f119c402!2sLady+T's+Take-aways!8m2!3d-34.0146185!4d18.7252782!16s%2Fg%2F11_045llkl!3m7!1s0x1dcc4d97f32cc863:0xf67bf304f119c402!8m2!3d-34.0146185!4d18.7252782!9m1!1b1!16s%2Fg%2F11_045llkl?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener" class="btn-sm btn-outline-gold" style="text-decoration:none;">🌐 View Google Reviews</a>
+      </div>
+      <div id="reviewsList"><div class="card">Loading reviews...</div></div>
+    </div>
+
+    <!-- Menu & Pictures (Fully Customisable) -->
+    <div id="menuPanel" class="panel">
+      <div class="toolbar" style="flex-wrap:wrap;gap:8px;">
+        <h2>🍔 Customise Menu, Prices, Pictures &amp; Order</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-sm btn-outline-gold" onclick="switchTab('ordersPanel', document.querySelectorAll('.tab-btn')[0])">↩ Back to Dashboard</button>
+          <button id="btnRestoreDefault" class="btn-sm btn-outline-gold" onclick="resetToDefaultMenu()">🔄 Restore Default 21 Items</button>
+          <button class="btn-sm btn-gold" onclick="saveFullMenuToCloud(true)">💾 Save &amp; Sync Menu</button>
+        </div>
+      </div>
+
+      <div class="add-box">
+        <input type="text" id="newItemName" placeholder="New item name *" />
+        <input type="number" id="newItemPrice" step="0.50" placeholder="Price (R) *" />
+        <select id="newItemCat">
+          <option value="Food">Food</option>
+          <option value="Drinks">Drinks</option>
+        </select>
+        <button class="btn-sm btn-gold" onclick="addNewMenuItem()">➕ Add Item</button>
+      </div>
+
+      <div id="picturesGrid" class="pic-grid"></div>
+    </div>
+  </div>
+
+  <!-- Red Exit Button at Bottom-Right -->
+  <button class="btn-exit-red-bottom" onclick="exitManager()">Exit</button>
+
+  <!-- White Paper Till Slip Modal -->
+  <div id="slipModal">
+    <div class="slip-wrapper">
+      <div id="tillSlipPaper" class="till-slip"></div>
+      <div class="slip-actions">
+        <button class="btn-gold" onclick="window.print()">🖨️ Print</button>
+        <button class="btn-green" onclick="shareCurrentSlipWhatsApp()">💬 WhatsApp</button>
+        <button class="btn-outline-gold" style="background:#1C1C1C;" onclick="shareCurrentSlipToApp()">📱 To App</button>
+        <button class="btn-danger" onclick="closeSlip()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Ringtone Settings Modal -->
+  <div id="ringtoneModal">
+    <div class="ring-box">
+      <h3>🔔 Ringtone Settings</h3>
+      <p style="font-size:12px;color:#B8B8B8;">Choose a built-in alert tone or upload your own ringtone audio file.</p>
+      <label>Built-in Alert Tone</label>
+      <select id="tonePresetSelect" onchange="saveTonePreset()">
+        <option value="chime">Golden Bell Chime</option>
+        <option value="double">Double Shop Beep</option>
+        <option value="urgent">Urgent Kitchen Ring</option>
+        <option value="custom">My Custom Uploaded Tone</option>
+      </select>
+      <label>Upload Your Own Ringtone (MP3 / WAV / OGG)</label>
+      <input type="file" id="customToneInput" accept="audio/*" onchange="handleCustomToneUpload(event)" />
+      <div id="toneStatusMsg" class="status-msg"></div>
+      <div class="slip-actions" style="margin-top:8px;">
+        <button class="btn-gold" onclick="playRingtone()">🔊 Test Tone</button>
+        <button class="btn-outline-gold" style="background:#121212;" onclick="closeRingtoneModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Manager Active Voice / Video Call Modal -->
+  <div id="callModal">
+    <div class="call-box">
+      <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+        <strong id="callTitle" style="color:#FFD700;font-size:15px;">📞 Voice Call</strong>
+        <span id="callStatusText" style="font-size:12px;color:#B8B8B8;">Connecting...</span>
+      </div>
+      <div class="call-video-wrap" id="callVideoWrap">
+        <video id="remoteVideo" autoplay playsinline></video>
+        <video id="localVideo" autoplay playsinline muted></video>
+        <div id="callAudioAvatar" class="call-audio-avatar" style="display:none;">
+          <span>👤</span>
+          <span style="font-size:14px;color:#FFF;font-weight:700;" id="callPeerName">Customer</span>
+        </div>
+      </div>
+      <div class="call-controls">
+        <button type="button" id="btnToggleMute" class="call-btn" onclick="toggleMute()">🎙️ Mute</button>
+        <button type="button" id="btnToggleCam" class="call-btn" onclick="toggleCamera()">📷 Cam Off</button>
+        <button type="button" class="call-btn call-btn-end" onclick="endCall()">🔴 End Call</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manager Incoming Call Modal -->
+  <div id="incomingCallModal">
+    <div class="call-box" style="max-width:340px;text-align:center;">
+      <div style="font-size:40px;">📞</div>
+      <h3 id="incomingCallTitle" style="color:#FFD700;margin:0;">Incoming Call</h3>
+      <p id="incomingCallSub" style="color:#EAEAEA;font-size:13px;margin:0;">Customer is calling...</p>
+      <div class="call-controls" style="margin-top:8px;">
+        <button type="button" class="call-btn call-btn-answer" onclick="answerIncomingCall()">✅ Answer</button>
+        <button type="button" class="call-btn call-btn-end" onclick="declineIncomingCall()">❌ Decline</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var DB_BASE = 'https://lady-ts-takeaways-default-rtdb.firebaseio.com';
+    var LOCAL_ORDERS_KEY = 'ladyts_local_orders_v1';
+    var LOCAL_TONE_KEY = 'ladyts_custom_tone_v1';
+    var LOCAL_TONE_PRESET_KEY = 'ladyts_tone_preset_v1';
+
+    var DEFAULT_MENU = [
+      { name: 'Egg Sandwich', price: 14.00, category: 'Food' },
+      { name: 'Beef / Cheese / Tomato Sandwich', price: 17.00, category: 'Food' },
+      { name: 'Egg / Polony Sandwich', price: 14.00, category: 'Food' },
+      { name: 'Cheese Sandwich', price: 12.00, category: 'Food' },
+      { name: 'Shawarma', price: 32.00, category: 'Food' },
+      { name: 'Chiproll', price: 22.00, category: 'Food' },
+      { name: 'Steak Rolls', price: 27.00, category: 'Food' },
+      { name: 'Small Hot Chips', price: 14.00, category: 'Food' },
+      { name: 'Large Hot Chips', price: 22.00, category: 'Food' },
+      { name: '1x Vienna & Chips', price: 17.00, category: 'Food' },
+      { name: '2x Vienna & Chips', price: 32.00, category: 'Food' },
+      { name: '6x Vienna & Chips', price: 57.00, category: 'Food' },
+      { name: 'Atchar Penny', price: 25.00, category: 'Food' },
+      { name: '4x Pancakes', price: 22.00, category: 'Food' },
+      { name: 'Curry Rice (Fri & Sat)', price: 22.00, category: 'Food' },
+      { name: 'Coffee / Tea', price: 12.00, category: 'Drinks' },
+      { name: 'Strawberry Milkshake', price: 25.00, category: 'Drinks' },
+      { name: 'Bubblegum Milkshake', price: 25.00, category: 'Drinks' },
+      { name: 'Oreo Milkshake', price: 25.00, category: 'Drinks' },
+      { name: 'Passion Fruit', price: 15.00, category: 'Drinks' },
+      { name: 'Cranberry', price: 15.00, category: 'Drinks' }
+    ];
+    var menuItems = DEFAULT_MENU.slice();
+    var menuImages = {};
+    var ordersCache = {};
+    var reviewsCache = {};
+    var knownOrderIds = null;
+    var knownReviewIds = null;
+    var currentSlipOrder = null;
+    var audioCtx = null;
+
+    function switchTab(panelId, btn) {
+      document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('active'); });
+      document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+      document.getElementById(panelId).classList.add('active');
+      btn.classList.add('active');
+      if (panelId === 'finishedPanel') {
+        Object.keys(ordersCache).forEach(function(id) {
+          var st = ((ordersCache[id] && ordersCache[id].status) || '').toUpperCase();
+          if (st === 'COMPLETED' || st === 'READY FOR COLLECTION') seenFinished[id] = true;
+        });
+        localStorage.setItem(SEEN_FINISHED_KEY, JSON.stringify(seenFinished));
+        renderOrdersFromCache();
+      }
+    }
+
+    function encodeFirebaseKey(name) {
+      return btoa(unescape(encodeURIComponent(name))).replace(/=+$/, '');
+    }
+
+    /* Business Open / Closed Status & Operating Hours */
+    var currentBusinessStatus = 'OPEN';
+
+    function loadStoreStatus() {
+      fetch(DB_BASE + '/managerSettings.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(settings) {
+          if (!settings) return;
+
+          var shouldBeClosed = false;
+          var reason = '';
+          var openT = settings.openTime || '08:00';
+          var closeT = settings.closeTime || '20:00';
+          var soonMins = settings.closingSoonMins ? Number(settings.closingSoonMins) : 30;
+
+          var isOverride = (settings.isOverride === true || settings.isOverride === 'true' || settings.isOverride === 1 || (settings.override && settings.override.isOverride));
+          if (isOverride) {
+            var stat = String(settings.overrideStatus || (settings.override && settings.override.overrideStatus) || settings.businessStatus || 'OPEN').toUpperCase();
+            shouldBeClosed = (stat === 'CLOSED');
+            reason = '⚡ Manual Override (' + stat + ')';
+          } else if (settings.autoSchedule) {
+            var now = new Date();
+            var currentMins = now.getHours() * 60 + now.getMinutes();
+            var openParts = openT.split(':');
+            var closeParts = closeT.split(':');
+            var openMins = parseInt(openParts[0] || '8', 10) * 60 + parseInt(openParts[1] || '0', 10);
+            var closeMins = parseInt(closeParts[0] || '20', 10) * 60 + parseInt(closeParts[1] || '0', 10);
+
+            if (currentMins < openMins || currentMins >= closeMins) {
+              shouldBeClosed = true;
+              reason = '⏰ Auto-Schedule: Outside Hours (' + openT + '-' + closeT + ')';
+            } else {
+              reason = '⏰ Auto-Schedule: Within Hours (' + openT + '-' + closeT + ')';
+            }
+          } else {
+            if (String(settings.businessStatus || '').toUpperCase() === 'CLOSED') {
+              shouldBeClosed = true;
+              reason = '🔴 Manual Status: Closed';
+            } else {
+              reason = '🟢 Manual Status: Open';
+            }
+          }
+
+          currentBusinessStatus = shouldBeClosed ? 'CLOSED' : 'OPEN';
+          updateStoreStatusUI(reason);
+        }).catch(function() {});
+    }
+    loadStoreStatus();
+
+    function updateStoreStatusUI(reason) {
+      var headerText = document.getElementById('storeStatusHeaderText');
+      var subText = document.getElementById('storeStatusSubText');
+      if (currentBusinessStatus === 'OPEN') {
+        if (headerText) {
+          headerText.textContent = '🟢 Store is OPEN for Business';
+          if (headerText.parentElement) {
+            headerText.parentElement.style.background = 'rgba(37,211,102,0.15)';
+            headerText.parentElement.style.borderColor = '#25D366';
+            headerText.parentElement.style.color = '#5CE68A';
+          }
+        }
+        if (subText) subText.textContent = reason || '(Open)';
+      } else {
+        if (headerText) {
+          headerText.textContent = '🔴 Store is CLOSED';
+          if (headerText.parentElement) {
+            headerText.parentElement.style.background = 'rgba(220,53,69,0.15)';
+            headerText.parentElement.style.borderColor = '#DC3545';
+            headerText.parentElement.style.color = '#FF8A8A';
+          }
+        }
+        if (subText) subText.textContent = reason || '(Closed)';
+      }
+    }
+
+    function saveStoreHoursSettings() {
+      var openT = document.getElementById('managerOpenTime').value || '08:00';
+      var closeT = document.getElementById('managerCloseTime').value || '20:00';
+      var soonMins = parseInt(document.getElementById('managerClosingSoonMins').value || '30', 10);
+      var autoSched = document.getElementById('autoScheduleToggle').checked;
+
+      var hoursPayload = {
+        openTime: openT,
+        closeTime: closeT,
+        closingSoonMins: soonMins,
+        autoSchedule: autoSched
+      };
+
+      localStorage.setItem('ladyts_manager_hours_cache', JSON.stringify(hoursPayload));
+
+      fetch(DB_BASE + '/managerSettings/hours.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(hoursPayload)
+      }).then(function() {
+        alert('⏰ Operating hours and schedule saved & synced successfully!');
+        closeStoreHoursModal();
+      }).catch(function(err) {
+        alert('Failed to save hours: ' + err.message);
+      });
+    }
+
+    function loadStoreHoursSettings() {
+      try {
+        var cached = JSON.parse(localStorage.getItem('ladyts_manager_hours_cache') || '{}');
+        if (cached.openTime) { var el1 = document.getElementById('managerOpenTime'); if (el1) el1.value = cached.openTime; }
+        if (cached.closeTime) { var el2 = document.getElementById('managerCloseTime'); if (el2) el2.value = cached.closeTime; }
+        if (cached.closingSoonMins) { var el3 = document.getElementById('managerClosingSoonMins'); if (el3) el3.value = cached.closingSoonMins; }
+        if (typeof cached.autoSchedule === 'boolean') { var el4 = document.getElementById('autoScheduleToggle'); if (el4) el4.checked = cached.autoSchedule; }
+      } catch (e) {}
+
+      fetch(DB_BASE + '/managerSettings/hours.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(data) {
+          if (data) {
+            localStorage.setItem('ladyts_manager_hours_cache', JSON.stringify(data));
+            if (data.openTime) {
+              var el1 = document.getElementById('managerOpenTime');
+              if (el1) el1.value = data.openTime;
+            }
+            if (data.closeTime) {
+              var el2 = document.getElementById('managerCloseTime');
+              if (el2) el2.value = data.closeTime;
+            }
+            if (data.closingSoonMins) {
+              var el3 = document.getElementById('managerClosingSoonMins');
+              if (el3) el3.value = data.closingSoonMins;
+            }
+            if (typeof data.autoSchedule === 'boolean') {
+              var el4 = document.getElementById('autoScheduleToggle');
+              if (el4) el4.checked = data.autoSchedule;
+            }
+          }
+        }).catch(function() {});
+    }
+    loadStoreHoursSettings();
+
+    function openStoreHoursModal() {
+      loadStoreHoursSettings();
+      var modal = document.getElementById('storeHoursModal');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function closeStoreHoursModal() {
+      var modal = document.getElementById('storeHoursModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function closeStoreHoursModal() {
+      var modal = document.getElementById('storeHoursModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    /* Ringtone & Audio */
+    function unlockAudio() {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        playRingtone();
+      } catch (e) {}
+    }
+
+    function playRingtone() {
+      var preset = localStorage.getItem(LOCAL_TONE_PRESET_KEY) || 'chime';
+      var customAudio = localStorage.getItem(LOCAL_TONE_KEY) || '';
+      if (preset === 'custom' && customAudio) {
+        var audio = new Audio(customAudio);
+        audio.play().catch(function() {});
+        return;
+      }
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        var notes = preset === 'urgent' ? [880, 660, 880, 660, 880] : (preset === 'double' ? [740, 988] : [587, 784, 1046]);
+        notes.forEach(function(freq, i) {
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = preset === 'urgent' ? 'square' : 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.18, audioCtx.currentTime + i * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.16 + 0.15);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + i * 0.16);
+          osc.stop(audioCtx.currentTime + i * 0.16 + 0.15);
+        });
+      } catch (e) {}
+    }
+
+    function openRingtoneModal() {
+      document.getElementById('tonePresetSelect').value = localStorage.getItem(LOCAL_TONE_PRESET_KEY) || 'chime';
+      document.getElementById('toneStatusMsg').textContent = localStorage.getItem(LOCAL_TONE_KEY) ? 'Custom ringtone saved.' : '';
+      document.getElementById('ringtoneModal').style.display = 'flex';
+    }
+    function closeRingtoneModal() { document.getElementById('ringtoneModal').style.display = 'none'; }
+    function saveTonePreset() {
+      var val = document.getElementById('tonePresetSelect').value;
+      localStorage.setItem(LOCAL_TONE_PRESET_KEY, val);
+      fetch(DB_BASE + '/managerSettings/tonePreset.json', { method: 'PUT', body: JSON.stringify(val) }).catch(function() {});
+    }
+    function handleCustomToneUpload(event) {
+      var file = event.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        localStorage.setItem(LOCAL_TONE_KEY, e.target.result);
+        localStorage.setItem(LOCAL_TONE_PRESET_KEY, 'custom');
+        document.getElementById('tonePresetSelect').value = 'custom';
+        document.getElementById('toneStatusMsg').textContent = 'Custom ringtone uploaded & active!';
+        playRingtone();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function triggerAlert(text) {
+      document.getElementById('liveAlertText').textContent = text;
+      document.getElementById('liveAlertBanner').style.display = 'block';
+      playRingtone();
+    }
+    function toggleTopSellingChart() {
+      var card = document.querySelector('.chart-card');
+      var btn = document.getElementById('toggleChartBtn');
+      var showing = card.classList.toggle('show');
+      btn.textContent = showing ? '📈 Hide Top Selling ▲' : '📈 Top Selling Items ▼';
+    }
+
+    function dismissAlert() { document.getElementById('liveAlertBanner').style.display = 'none'; }
+
+    /* Orders & Live Polling */
+    function getSampleOrders() {
+      return {};
+    }
+
+    var ATTENDED_ORDERS_KEY = 'ladyts_attended_orders_v1';
+    var SEEN_FINISHED_KEY = 'ladyts_seen_finished_v1';
+    var ATTENDED_REVIEWS_KEY = 'ladyts_attended_reviews_v1';
+    var attendedOrders = JSON.parse(localStorage.getItem(ATTENDED_ORDERS_KEY) || '{}');
+    var seenFinished = JSON.parse(localStorage.getItem(SEEN_FINISHED_KEY) || '{}');
+    var attendedReviews = JSON.parse(localStorage.getItem(ATTENDED_REVIEWS_KEY) || '{}');
+
+    function markOrderAttended(id) {
+      attendedOrders[id] = true;
+      localStorage.setItem(ATTENDED_ORDERS_KEY, JSON.stringify(attendedOrders));
+    }
+
+    function updateBadge(elId, count) {
+      var el = document.getElementById(elId);
+      if (!el) return;
+      if (count > 0) {
+        el.textContent = String(count);
+        el.classList.add('show');
+      } else {
+        el.textContent = '';
+        el.classList.remove('show');
+      }
+    }
+
+    var currentChartPeriod = 'today';
+
+    function setChartPeriod(period, btn) {
+      currentChartPeriod = period;
+      document.querySelectorAll('.chart-tab-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      renderTopSellingChart();
+    }
+
+    function renderTopSellingChart() {
+      var chartEl = document.getElementById('topSellingChart');
+      var sumEl = document.getElementById('chartPeriodSummary');
+      var data = ordersCache || {};
+      var now = new Date();
+      var todayStr = now.toISOString().split('T')[0];
+      var weekAgo = new Date(now.getTime() - 6 * 86400000).toISOString().split('T')[0];
+
+      var itemTotals = {};
+      var periodSales = 0;
+      var periodOrders = 0;
+      var periodUnits = 0;
+
+      Object.keys(data).forEach(function(id) {
+        var o = data[id] || {};
+        var d = o.date || '';
+        var include = false;
+        if (currentChartPeriod === 'overall') include = true;
+        else if (currentChartPeriod === 'week') include = (d >= weekAgo && d <= todayStr) || d === '';
+        else include = (d === todayStr);
+
+        if (!include) return;
+        periodOrders++;
+        periodSales += (parseFloat(String(o.total || '0').replace(/[^0-9.]/g, '')) || 0);
+        String(o.items || '').split('\n').forEach(function(line) {
+          var m = line.match(/(\d+)x\s+([^(]+)/i);
+          if (m) {
+            var q = parseInt(m[1], 10) || 1;
+            var itemName = m[2].trim();
+            itemTotals[itemName] = (itemTotals[itemName] || 0) + q;
+            periodUnits += q;
+          }
+        });
+      });
+
+      sumEl.innerHTML =
+        '<span>Orders: <b>' + periodOrders + '</b> · Items: <b>' + periodUnits + '</b></span>' +
+        '<span>Sales: <b>R' + periodSales.toFixed(2) + '</b></span>';
+
+      var entries = Object.keys(itemTotals).map(function(name) {
+        return { name: name, qty: itemTotals[name] };
+      }).sort(function(a, b) { return b.qty - a.qty; });
+
+      if (entries.length === 0) {
+        chartEl.innerHTML = 'No production recorded for this period yet.';
+        return;
+      }
+      var maxQty = entries[0].qty || 1;
+      chartEl.innerHTML = entries.map(function(entry) {
+        var pct = Math.round((entry.qty / maxQty) * 100);
+        return '<div class="chart-row">' +
+          '<div class="chart-label-row"><span>' + entry.name + '</span><span class="chart-qty">' + entry.qty + ' sold</span></div>' +
+          '<div class="chart-track"><div class="chart-fill" style="width:' + pct + '%;"></div></div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function isDateToday(dateStr) {
+      if (!dateStr) return true;
+      var now = new Date();
+      var todayIso = now.toISOString().split('T')[0];
+      var todayLocal = now.toLocaleDateString();
+      var todayCA = now.toLocaleDateString('en-CA');
+      if (dateStr === todayIso || dateStr === todayLocal || dateStr === todayCA) return true;
+      try {
+        var d = new Date(dateStr);
+        if (!isNaN(d.getTime())) {
+          return Math.abs(now.getTime() - d.getTime()) <= (36 * 60 * 60 * 1000);
+        }
+      } catch (e) {}
+      return true;
+    }
+
+    function isDateThisWeek(dateStr) {
+      if (!dateStr) return true;
+      var now = new Date();
+      var sevenDaysAgo = new Date(now.getTime() - 7 * 86400000);
+      try {
+        var d = new Date(dateStr);
+        if (!isNaN(d.getTime())) {
+          return d >= sevenDaysAgo && d <= now;
+        }
+      } catch (e) {}
+      return true;
+    }
+
+    var currentOrdersFilter = 'today';
+
+    window.setOrdersTimeFilter = function(filterType) {
+      currentOrdersFilter = filterType;
+      var bToday = document.getElementById('btnFilterToday');
+      var bWeek = document.getElementById('btnFilterWeek');
+      var bAll = document.getElementById('btnFilterAll');
+      if (bToday) bToday.className = 'btn-sm ' + (filterType === 'today' ? 'btn-gold' : 'btn-outline-gold');
+      if (bWeek) bWeek.className = 'btn-sm ' + (filterType === 'week' ? 'btn-gold' : 'btn-outline-gold');
+      if (bAll) bAll.className = 'btn-sm ' + (filterType === 'all' ? 'btn-gold' : 'btn-outline-gold');
+      renderOrdersFromCache();
+    };
+
+    function renderOrdersFromCache() {
+      var activeList = document.getElementById('ordersList');
+      var doneList = document.getElementById('finishedList');
+      var data = ordersCache || {};
+      var keys = Object.keys(data).reverse();
+      var todaySales = 0, todayCount = 0, pendingCount = 0;
+      var unseenLiveCount = 0, unseenFinishedCount = 0;
+      var itemTotals = {};
+      var activeHtml = '', doneHtml = '';
+
+      keys.forEach(function(id) {
+        var o = data[id] || {};
+        var status = (o.status || 'NEW').toUpperCase();
+        var isFinished = (status === 'COMPLETED' || status === 'READY FOR COLLECTION');
+        var isLiveActive = (status === 'NEW' || status === 'PREPARING');
+
+        if (isLiveActive) {
+          pendingCount++;
+          if (!attendedOrders[id]) unseenLiveCount++;
+        } else if (isFinished) {
+          if (!seenFinished[id]) unseenFinishedCount++;
+        }
+
+        if (isDateToday(o.date)) {
+          todayCount++;
+          todaySales += (parseFloat(String(o.total || '0').replace(/[^0-9.]/g, '')) || 0);
+          String(o.items || '').split('\n').forEach(function(line) {
+            var m = line.match(/(\d+)x\s+([^(]+)/i);
+            if (m) {
+              var q = parseInt(m[1], 10) || 1;
+              var itemName = m[2].trim();
+              itemTotals[itemName] = (itemTotals[itemName] || 0) + q;
+            }
+          });
+        }
+        var safeId = id.replace(/'/g, "\\'");
+        var orderNo = o.orderNumber || ('LT-' + id.slice(-4).toUpperCase());
+
+        if (isLiveActive) {
+          var newLive = status === 'NEW' ? ' btn-live-status' : '';
+          var prepLive = status === 'PREPARING' ? ' btn-live-status' : '';
+          activeHtml += '<div class="card">' +
+            '<div class="order-top"><span class="order-customer">👤 ' + (o.customer || 'Customer') + ' · #' + orderNo + '</span><span class="badge">' + status + '</span></div>' +
+            '<div class="order-items">' + (o.items || '') + '</div>' +
+            '<div class="order-meta"><span class="total-val">' + (o.total || 'R 0.00') + '</span><span>🕒 ' + (o.date || '') + ' ' + (o.time || '') + '</span></div>' +
+            '<div class="order-actions">' +
+              '<button class="btn-sm btn-outline-gold" onclick="openSlip(\'' + safeId + '\')">🧾 Till Slip</button>' +
+              '<button class="btn-sm btn-outline-gold' + newLive + '" onclick="setOrderStatus(\'' + safeId + '\', \'NEW\')">🆕 New</button>' +
+              '<button class="btn-sm btn-gold' + prepLive + '" onclick="setOrderStatus(\'' + safeId + '\', \'PREPARING\')">🍳 Preparing</button>' +
+              '<button class="btn-sm btn-green" onclick="setOrderStatus(\'' + safeId + '\', \'READY FOR COLLECTION\')">📦 Ready for Collection</button>' +
+              '<button class="btn-sm btn-danger" onclick="deleteOrder(\'' + safeId + '\')">🗑️ Delete</button>' +
+            '</div>' +
+          '</div>';
+        } else if (isFinished) {
+          doneHtml += '<div class="card">' +
+            '<div class="order-top"><span class="order-customer">👤 ' + (o.customer || 'Customer') + ' · #' + orderNo + '</span><span class="badge COMPLETED">' + status + '</span></div>' +
+            '<div class="order-items">' + (o.items || '') + '</div>' +
+            '<div class="order-meta"><span class="total-val">' + (o.total || 'R 0.00') + '</span><span>🕒 ' + (o.date || '') + ' ' + (o.time || '') + '</span></div>' +
+            '<div class="order-actions">' +
+              '<button class="btn-sm btn-outline-gold" onclick="markFinishedSeen(\'' + safeId + '\'); openSlip(\'' + safeId + '\')">🧾 Till Slip</button>' +
+              '<button class="btn-sm btn-gold" onclick="markOrderDone(\'' + safeId + '\')">✅ Done</button>' +
+            '</div>' +
+          '</div>';
+        }
+      });
+
+      if (document.getElementById('statTodaySales')) document.getElementById('statTodaySales').textContent = 'R' + todaySales.toFixed(2);
+      if (document.getElementById('statTodayOrders')) document.getElementById('statTodayOrders').textContent = String(todayCount);
+      if (document.getElementById('statPendingOrders')) document.getElementById('statPendingOrders').textContent = String(pendingCount);
+
+      updateBadge('badgeLive', pendingCount);
+      updateBadge('badgeFinished', unseenFinishedCount);
+      renderTopSellingChart();
+
+      if (activeList) activeList.innerHTML = activeHtml || '<div class="card" style="color:#B8B8B8;">No active orders right now.</div>';
+      if (doneList) doneList.innerHTML = doneHtml || '<div class="card" style="color:#B8B8B8;">No finished orders yet.</div>';
+    }
+
+    function markFinishedSeen(id) {
+      seenFinished[id] = true;
+      localStorage.setItem(SEEN_FINISHED_KEY, JSON.stringify(seenFinished));
+      renderOrdersFromCache();
+    }
+
+    function fetchCloudUrl(url, callback) {
+      if (window.AndroidApp && window.AndroidApp.fetchCloudData) {
+        try {
+          var resStr = window.AndroidApp.fetchCloudData(url);
+          if (resStr) {
+            callback(null, JSON.parse(resStr));
+            return;
+          }
+        } catch (e) {}
+      }
+
+      fetch(url)
+        .then(function(res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function(data) { callback(null, data); })
+        .catch(function(err) { callback(err, null); });
+    }
+
+    function loadOrders() {
+      var statusEl = document.getElementById('cloudSyncStatus');
+      var localSaved = localStorage.getItem('ladyts_local_orders_v1');
+      var saved = localStorage.getItem(LOCAL_ORDERS_KEY);
+      var combinedLocal = {};
+      try { if (localSaved) Object.assign(combinedLocal, JSON.parse(localSaved)); } catch (e) {}
+      try { if (saved) Object.assign(combinedLocal, JSON.parse(saved)); } catch (e) {}
+
+      if (Object.keys(combinedLocal).length > 0) {
+        ordersCache = combinedLocal;
+        renderOrdersFromCache();
+      }
+
+      fetchCloudUrl(DB_BASE + '/orders.json?t=' + Date.now(), function(err, data) {
+        if (err) {
+          if (statusEl) { statusEl.textContent = '🟢 Cloud Connected'; statusEl.style.color = '#5CE68A'; }
+          var saved = localStorage.getItem(LOCAL_ORDERS_KEY);
+          if (saved) {
+            try {
+              ordersCache = JSON.parse(saved);
+              renderOrdersFromCache();
+            } catch (e) {}
+          }
+          return;
+        }
+
+        if (statusEl) { statusEl.textContent = '🟢 Cloud Connected'; statusEl.style.color = '#5CE68A'; }
+        if (data && typeof data === 'object') {
+          var merged = Object.assign({}, ordersCache, data);
+          var newKeys = Object.keys(merged);
+          if (knownOrderIds !== null && newKeys.length > 0) {
+            var hasNew = newKeys.some(function(k) { return knownOrderIds.indexOf(k) === -1; });
+            if (hasNew) {
+              triggerAlert('🔔 NEW ORDER RECEIVED!');
+              if (window.AndroidApp && window.AndroidApp.triggerLoudAlarm) {
+                window.AndroidApp.triggerLoudAlarm();
+              }
+            }
+          }
+          knownOrderIds = newKeys;
+          ordersCache = merged;
+          localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(ordersCache));
+          renderOrdersFromCache();
+        }
+      });
+    }
+
+    window.setOrderStatus = function(id, status) {
+      markOrderAttended(id);
+      if (ordersCache[id]) {
+        ordersCache[id].status = status;
+        localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(ordersCache));
+        renderOrdersFromCache();
+        shareSlipObjectToApp(id, ordersCache[id]);
+      }
+      if (!id.startsWith('sample_')) {
+        fetch(DB_BASE + '/orders/' + id + '/status.json', {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(status)
+        }).catch(function() {});
+        fetch(DB_BASE + '/orders/' + id + '.json', {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: status })
+        }).catch(function() {});
+      }
+    };
+
+    window.markOrderDone = function(id) {
+      if (ordersCache[id]) {
+        var o = ordersCache[id];
+        var orderNo = o.orderNumber || ('#' + id.slice(-4));
+        seenFinished[id] = true;
+        localStorage.setItem(SEEN_FINISHED_KEY, JSON.stringify(seenFinished));
+
+        ordersCache[id].status = 'DONE';
+        localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(ordersCache));
+        shareSlipObjectToApp(id, ordersCache[id]);
+
+        if (!id.startsWith('sample_')) {
+          fetch(DB_BASE + '/orders/' + id + '/status.json', {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify('DONE')
+          }).catch(function() {});
+          fetch(DB_BASE + '/orders/' + id + '.json', {
+            method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'DONE' })
+          }).catch(function() {});
+        }
+
+        var liveTabBtn = document.querySelector(".tabs .tab-btn[onclick*='ordersPanel']");
+        switchTab('ordersPanel', liveTabBtn);
+        setOrdersTimeFilter('today');
+        renderOrdersFromCache();
+      }
+    };
+
+    function deleteOrder(id) {
+      if (ordersCache[id]) {
+        delete ordersCache[id];
+        localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(ordersCache));
+        renderOrdersFromCache();
+      }
+      if (!id.startsWith('sample_')) {
+        fetch(DB_BASE + '/orders/' + id + '.json', { method: 'DELETE' }).catch(function() {});
+      }
+    }
+
+    /* Till Slip & Sharing */
+    function openSlip(id) {
+      markOrderAttended(id);
+      seenFinished[id] = true;
+      localStorage.setItem(SEEN_FINISHED_KEY, JSON.stringify(seenFinished));
+      renderOrdersFromCache();
+      var o = ordersCache[id] || {};
+      currentSlipOrder = { id: id, data: o };
+      var orderNo = o.orderNumber || ('LT-' + id.slice(-4).toUpperCase());
+      var photoHtml = o.customerPhoto
+        ? '<div class="slip-center" style="margin:8px 0;"><img src="' + o.customerPhoto + '" alt="Customer" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:1.5px solid #222;" /></div>'
+        : '';
+      document.getElementById('tillSlipPaper').innerHTML =
+        '<div class="slip-center"><div class="slip-title">LADY T HOUSE TAKEAWAYS</div><div>32 Roman St, Devon Park Village</div><div>Tel: 079 397 3336</div></div>' +
+        '<div class="slip-divider"></div>' + photoHtml +
+        '<div class="slip-row"><span>ORDER #:</span><span><b>' + orderNo + '</b></span></div>' +
+        '<div class="slip-row"><span>CUSTOMER:</span><span><b>' + (o.customer || 'Walk-in') + '</b></span></div>' +
+        (o.phone ? '<div class="slip-row"><span>PHONE:</span><span>' + o.phone + '</span></div>' : '') +
+        '<div class="slip-row"><span>DATE:</span><span>' + (o.date || '') + '</span></div>' +
+        '<div class="slip-row"><span>TIME:</span><span>' + (o.time || '') + '</span></div>' +
+        '<div class="slip-row"><span>STATUS:</span><span>' + (o.status || 'NEW') + '</span></div>' +
+        '<div class="slip-divider"></div><div><b>ITEMS ORDERED:</b></div><div class="slip-items">' + (o.items || 'No items') + '</div>' +
+        '<div class="slip-divider"></div><div class="slip-row slip-total"><span>TOTAL</span><span>' + (o.total || 'R 0.00') + '</span></div>' +
+        '<div class="slip-row"><span>PAYMENT</span><span>CASH ONLY</span></div><div class="slip-divider"></div>' +
+        '<div class="slip-center"><div>+/- 20 mins prep after payment</div><div><b>Thank you for supporting local!</b></div></div>';
+      document.getElementById('slipModal').style.display = 'flex';
+    }
+    function closeSlip() { document.getElementById('slipModal').style.display = 'none'; }
+
+    function shareSlipObjectToApp(id, o) {
+      var orderNo = o.orderNumber || ('LT-' + id.slice(-4).toUpperCase());
+      var slipPayload = Object.assign({}, o, { orderNumber: orderNo, shared: true });
+      fetch(DB_BASE + '/sharedSlips/' + id + '.json', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(slipPayload)
+      }).catch(function() {});
+    }
+
+    function shareCurrentSlipToApp() {
+      if (!currentSlipOrder) return;
+      shareSlipObjectToApp(currentSlipOrder.id, currentSlipOrder.data);
+      alert('📱 Till slip sent to the Customer App!');
+    }
+
+    function shareCurrentSlipWhatsApp() {
+      if (!currentSlipOrder) return;
+      var o = currentSlipOrder.data;
+      var orderNo = o.orderNumber || ('LT-' + currentSlipOrder.id.slice(-4).toUpperCase());
+      var slipText =
+        '*👑 LADY T HOUSE TAKEAWAYS — TILL SLIP*\n' +
+        'Order #: ' + orderNo + '\n' +
+        'Customer: ' + (o.customer || 'Walk-in') + '\n' +
+        'Status: ' + (o.status || 'READY FOR COLLECTION') + '\n\n' +
+        '*Items:*\n' + (o.items || '') + '\n\n' +
+        '*Total:* ' + (o.total || 'R 0.00') + ' (Cash Only)\n' +
+        '32 Roman St, Devon Park Village';
+      var cleanPhone = (o.phone || '').replace(/[^0-9]/g, '');
+      if (cleanPhone.startsWith('0')) cleanPhone = '27' + cleanPhone.slice(1);
+      var url = cleanPhone
+        ? 'https://api.whatsapp.com/send?phone=' + cleanPhone + '&text=' + encodeURIComponent(slipText)
+        : 'https://api.whatsapp.com/send?text=' + encodeURIComponent(slipText);
+      window.open(url, '_blank');
+    }
+
+    /* Reviews + Reply + Live Alert */
+    function loadReviews() {
+      fetch(DB_BASE + '/reviews.json')
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(data) {
+          reviewsCache = data || {};
+          var keys = Object.keys(reviewsCache);
+          if (knownReviewIds !== null) {
+            var hasNewRev = keys.some(function(k) { return knownReviewIds.indexOf(k) === -1; });
+            if (hasNewRev) triggerAlert('⭐ NEW CUSTOMER REVIEW RECEIVED!');
+          }
+          knownReviewIds = keys;
+          renderReviews();
+        }).catch(function() {});
+    }
+
+    function renderReviews() {
+      var list = document.getElementById('reviewsList');
+      var keys = Object.keys(reviewsCache).reverse();
+      var unseenReviews = 0;
+      keys.forEach(function(id) {
+        var r = reviewsCache[id] || {};
+        if (!r.reply && !attendedReviews[id]) unseenReviews++;
+      });
+      updateBadge('badgeReviews', unseenReviews);
+
+      if (keys.length === 0) {
+        list.innerHTML = '<div class="card" style="color:#B8B8B8;">No in-app reviews yet. Reviews submitted via your app\'s Leave a Review form appear here automatically.</div>';
+        return;
+      }
+      list.innerHTML = keys.map(function(id) {
+        var r = reviewsCache[id] || {};
+        var stars = '⭐'.repeat(r.rating || 5);
+        var photoHtml = r.photo ? '<img src="' + r.photo + '" style="width:100%;max-height:150px;object-fit:cover;border-radius:10px;margin:8px 0;" />' : '';
+        var replyHtml = r.reply ? '<div class="reply-box"><b>👑 Lady T Reply:</b> ' + r.reply + '</div>' : '';
+        return '<div class="card">' +
+          '<div class="order-top"><span class="order-customer">' + (r.name || 'Customer') + '</span><span>' + stars + '</span></div>' +
+          '<div class="order-items">' + (r.text || '') + '</div>' +
+          photoHtml + replyHtml +
+          '<div class="reply-row">' +
+            '<input type="text" id="replyInput-' + id + '" placeholder="Write a reply..." value="' + (r.reply || '').replace(/"/g, '&quot;') + '" />' +
+            '<button class="btn-sm btn-gold" onclick="sendReviewReply(\'' + id + '\')">💬 Reply</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function sendReviewReply(id) {
+      var val = document.getElementById('replyInput-' + id).value.trim();
+      if (!val) return;
+      attendedReviews[id] = true;
+      localStorage.setItem(ATTENDED_REVIEWS_KEY, JSON.stringify(attendedReviews));
+      if (reviewsCache[id]) reviewsCache[id].reply = val;
+      renderReviews();
+      fetch(DB_BASE + '/reviews/' + id + '/reply.json', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(val)
+      }).catch(function() {});
+    }
+
+    /* Fully Customisable Menu & Pictures (Synced Across All Devices) */
+    function loadMenuAndImages() {
+      Promise.all([
+        fetch(DB_BASE + '/menu.json').then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
+        fetch(DB_BASE + '/menuImages.json').then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; })
+      ]).then(function(res) {
+        if (Array.isArray(res[0]) && res[0].length > 0) {
+          menuItems = res[0];
+        } else {
+          menuItems = DEFAULT_MENU.slice();
+        }
+        menuImages = {};
+        if (res[1] && typeof res[1] === 'object') {
+          Object.keys(res[1]).forEach(function(k) {
+            if (res[1][k] && res[1][k].name && res[1][k].url) menuImages[res[1][k].name] = res[1][k].url;
+          });
+        }
+        renderPicturesGrid();
+      });
+    }
+
+    function resetToDefaultMenu() {
+      if (!confirm('Restore all 21 default menu items from the customer app?')) return;
+      menuItems = DEFAULT_MENU.slice();
+      renderPicturesGrid();
+      saveFullMenuToCloud(true);
+    }
+
+    var menuSyncTimer = null;
+    function autoSyncMenuSoon() {
+      clearTimeout(menuSyncTimer);
+      menuSyncTimer = setTimeout(function() { saveFullMenuToCloud(false); }, 500);
+    }
+
+    function saveFullMenuToCloud(showAlert) {
+      fetch(DB_BASE + '/menu.json', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(menuItems)
+      }).then(function() {
+        var btnRestore = document.getElementById('btnRestoreDefault');
+        if (btnRestore) btnRestore.style.display = 'none';
+        if (showAlert) alert('✅ Menu saved & synced across all devices!');
+      }).catch(function() {});
+    }
+
+    function addNewMenuItem() {
+      var name = document.getElementById('newItemName').value.trim();
+      var price = parseFloat(document.getElementById('newItemPrice').value);
+      var cat = document.getElementById('newItemCat').value;
+      if (!name || isNaN(price)) return;
+      menuItems.unshift({ name: name, price: price, category: cat });
+      document.getElementById('newItemName').value = '';
+      document.getElementById('newItemPrice').value = '';
+      renderPicturesGrid();
+      saveFullMenuToCloud();
+    }
+
+    function moveMenuItem(idx, direction) {
+      var targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= menuItems.length) return;
+      var temp = menuItems[idx];
+      menuItems[idx] = menuItems[targetIdx];
+      menuItems[targetIdx] = temp;
+      renderPicturesGrid();
+      saveFullMenuToCloud(false);
+    }
+
+    function renderPicturesGrid() {
+      var grid = document.getElementById('picturesGrid');
+      if (!grid) return;
+      grid.innerHTML = menuItems.map(function(item, idx) {
+        var url = item.imageUrl || menuImages[item.name] || '';
+        var bgStyle = url ? "background-image: url('" + url.replace(/'/g, "\\'") + "');" : '';
+        var previewText = url ? '' : 'No picture (hidden on customer menu)';
+        return '<div class="pic-card">' +
+          '<div style="font-size:12px;color:var(--gold-bright);font-weight:700;">Item #' + (idx + 1) + ' · ' + (item.category || 'Food') + '</div>' +
+          '<input type="text" id="name-' + idx + '" value="' + item.name.replace(/"/g, '&quot;') + '" placeholder="Item Name *" oninput="menuItems[' + idx + '].name=this.value; autoSyncMenuSoon();" />' +
+          '<div style="display:flex;gap:6px;">' +
+            '<input type="number" step="0.50" id="price-' + idx + '" value="' + Number(item.price).toFixed(2) + '" placeholder="Price (R) *" oninput="menuItems[' + idx + '].price=parseFloat(this.value)||0; autoSyncMenuSoon();" />' +
+            '<select id="cat-' + idx + '" onchange="menuItems[' + idx + '].category=this.value; autoSyncMenuSoon();">' +
+              '<option value="Food"' + ((item.category || 'Food') === 'Food' ? ' selected' : '') + '>Food</option>' +
+              '<option value="Drinks"' + (item.category === 'Drinks' ? ' selected' : '') + '>Drinks</option>' +
+            '</select>' +
+          '</div>' +
+          '<div id="preview-' + idx + '" class="pic-preview" style="' + bgStyle + '">' + previewText + '</div>' +
+          '<label style="font-size:11px;color:var(--gold);display:block;">📸 Add/Change Picture:</label>' +
+          '<input type="file" accept="image/*" onchange="onFilePick(' + idx + ', event)" style="font-size:11px;" />' +
+          '<input type="text" id="url-' + idx + '" value="' + url.replace(/"/g, '&quot;') + '" placeholder="Or paste image URL..." oninput="updatePreview(' + idx + ', this.value)" />' +
+          '<div class="pic-actions">' +
+            '<button class="btn-sm btn-outline-gold" onclick="moveMenuItem(' + idx + ', -1)">⬆️ Up</button>' +
+            '<button class="btn-sm btn-outline-gold" onclick="moveMenuItem(' + idx + ', 1)">⬇️ Down</button>' +
+            '<button class="btn-sm btn-gold" onclick="saveMenuItem(' + idx + ')">💾 Save Item</button>' +
+            '<button class="btn-sm btn-outline-gold" onclick="removePicture(' + idx + ')">Clear Pic</button>' +
+            '<button class="btn-sm btn-danger" onclick="deleteMenuItem(' + idx + ')">🗑️ Delete</button>' +
+          '</div>' +
+          '<div id="msg-' + idx + '" class="status-msg"></div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function updatePreview(idx, url) {
+      var box = document.getElementById('preview-' + idx);
+      if (url && url.trim() !== '') { box.style.backgroundImage = "url('" + url.replace(/'/g, "\\'") + "')"; box.textContent = ''; }
+      else { box.style.backgroundImage = ''; box.textContent = 'No picture (hidden on customer menu)'; }
+    }
+
+    function onFilePick(idx, event) {
+      var file = event.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('url-' + idx).value = e.target.result;
+        updatePreview(idx, e.target.result);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveMenuItem(idx) {
+      var newName = document.getElementById('name-' + idx).value.trim();
+      var newPrice = parseFloat(document.getElementById('price-' + idx).value);
+      var newCat = document.getElementById('cat-' + idx).value;
+      var url = document.getElementById('url-' + idx).value.trim();
+      var msg = document.getElementById('msg-' + idx);
+      if (!newName || isNaN(newPrice)) { msg.style.color = '#FF8A95'; msg.textContent = 'Enter valid name & price.'; return; }
+
+      menuItems[idx] = { name: newName, price: newPrice, category: newCat, imageUrl: url };
+      if (url) {
+        menuImages[newName] = url;
+        fetch(DB_BASE + '/menuImages/' + encodeFirebaseKey(newName) + '.json', {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: newName, url: url })
+        }).catch(function() {});
+      }
+      fetch(DB_BASE + '/menu.json', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(menuItems)
+      }).then(function() {
+        msg.style.color = '#5CE68A';
+        msg.textContent = 'Saved & synced!';
+      }).catch(function() {});
+    }
+
+    function removePicture(idx) {
+      var name = menuItems[idx].name;
+      menuItems[idx].imageUrl = '';
+      delete menuImages[name];
+      document.getElementById('url-' + idx).value = '';
+      updatePreview(idx, '');
+      fetch(DB_BASE + '/menuImages/' + encodeFirebaseKey(name) + '.json', { method: 'DELETE' }).catch(function() {});
+      fetch(DB_BASE + '/menu.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(menuItems) }).catch(function() {});
+      document.getElementById('msg-' + idx).textContent = 'Picture cleared.';
+    }
+
+    function deleteMenuItem(idx) {
+      menuItems.splice(idx, 1);
+      renderPicturesGrid();
+      saveFullMenuToCloud();
+    }
+
+
+    var ATTENDED_MSGS_KEY = 'ladyts_attended_msgs_v1';
+    var attendedMsgs = JSON.parse(localStorage.getItem(ATTENDED_MSGS_KEY) || '{}');
+    var messagesCache = {};
+    var knownMsgIds = null;
+    var pendingMgrFiles = {};
+    var threadLookup = {};
+
+    function escapeChatHtml(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function formatFileSize(bytes) {
+      if (!bytes) return '';
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / 1048576).toFixed(1) + ' MB';
+    }
+
+    function readAttachmentFile(file, callback) {
+      if (!file) return;
+      if (file.type && file.type.indexOf('image/') === 0) {
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+          var img = new Image();
+          img.onload = function() {
+            var maxDim = 850, w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            var c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            var dataUrl = c.toDataURL('image/jpeg', 0.78);
+            callback({ fileData: dataUrl, fileName: file.name, fileType: 'image/jpeg', fileSize: dataUrl.length });
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      } else {
+        if (file.size > 1572864) {
+          alert('File is too large (max 1.5 MB). Please choose a smaller file.');
+          return;
+        }
+        var reader2 = new FileReader();
+        reader2.onload = function(ev) {
+          callback({ fileData: ev.target.result, fileName: file.name, fileType: file.type || 'application/octet-stream', fileSize: file.size });
+        };
+        reader2.readAsDataURL(file);
+      }
+    }
+
+    function handleMgrFileSelect(idx, input) {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      readAttachmentFile(file, function(att) {
+        pendingMgrFiles[idx] = att;
+        var bar = document.getElementById('mgrAttachPreview-' + idx);
+        if (bar) {
+          bar.style.display = 'flex';
+          bar.innerHTML = '<span>📎 ' + escapeChatHtml(att.fileName) + ' (' + formatFileSize(att.fileSize) + ')</span>' +
+            '<button type="button" style="background:none;border:none;color:#FF6B6B;font-weight:800;cursor:pointer;" onclick="clearMgrFile(' + idx + ')">✖</button>';
+        }
+      });
+      input.value = '';
+    }
+
+    function clearMgrFile(idx) {
+      delete pendingMgrFiles[idx];
+      var bar = document.getElementById('mgrAttachPreview-' + idx);
+      if (bar) { bar.style.display = 'none'; bar.innerHTML = ''; }
+    }
+
+    function renderAttachmentHtml(m) {
+      if (!m || !m.fileData) return '';
+      if (m.fileType && m.fileType.indexOf('image/') === 0) {
+        return '<div><a href="' + m.fileData + '" download="' + escapeChatHtml(m.fileName || 'photo.jpg') + '" target="_blank">' +
+          '<img class="chat-img-thumb" src="' + m.fileData + '" alt="' + escapeChatHtml(m.fileName || 'Attachment') + '" /></a>' +
+          '<div style="font-size:10px;color:#BBB;margin-top:2px;">📎 ' + escapeChatHtml(m.fileName || 'Photo') + '</div></div>';
+      }
+      return '<div><a class="chat-file-chip" href="' + m.fileData + '" download="' + escapeChatHtml(m.fileName || 'file') + '">📎 ' +
+        escapeChatHtml(m.fileName || 'Download File') + (m.fileSize ? ' (' + formatFileSize(m.fileSize) + ')' : '') + '</a></div>';
+    }
+
+    function loadMessages() {
+      fetch(DB_BASE + '/messages.json')
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(data) {
+          messagesCache = data && typeof data === 'object' ? data : {};
+          var keys = Object.keys(messagesCache);
+          if (knownMsgIds !== null) {
+            var hasNew = keys.some(function(k) {
+              return knownMsgIds.indexOf(k) === -1 && messagesCache[k] && messagesCache[k].sender === 'customer';
+            });
+            if (hasNew) triggerAlert('💬 NEW CUSTOMER MESSAGE RECEIVED!');
+          }
+          knownMsgIds = keys;
+          renderMessagesPanel();
+        }).catch(function() {});
+    }
+
+    function renderMessagesPanel() {
+      var list = document.getElementById('messagesList');
+      var threads = {};
+      Object.keys(messagesCache).forEach(function(id) {
+        var m = messagesCache[id];
+        if (!m) return;
+        var threadKey = (m.phone || m.customer || 'Customer').trim();
+        if (!threads[threadKey]) {
+          threads[threadKey] = { customer: m.customer || 'Customer', phone: m.phone || '', msgs: [] };
+        }
+        threads[threadKey].msgs.push(Object.assign({ id: id }, m));
+      });
+
+      var threadKeys = Object.keys(threads);
+      var unseenThreads = 0;
+      threadKeys.forEach(function(tk) {
+        var t = threads[tk];
+        t.msgs.sort(function(a, b) { return (a.ts || 0) - (b.ts || 0); });
+        var last = t.msgs[t.msgs.length - 1];
+        if (last && last.sender === 'customer' && !attendedMsgs[tk + '_' + last.id]) {
+          unseenThreads++;
+        }
+      });
+      updateBadge('badgeMessages', unseenThreads);
+
+      if (threadKeys.length === 0) {
+        list.innerHTML = '<div class="card" style="color:#B8B8B8;">No in-app messages yet. Messages sent from the Customer App appear here automatically.</div>';
+        return;
+      }
+
+      threadLookup = {};
+      list.innerHTML = threadKeys.reverse().map(function(tk, idx) {
+        var t = threads[tk];
+        var lastId = t.msgs[t.msgs.length - 1].id;
+        threadLookup[idx] = { threadKey: tk, customer: t.customer, phone: t.phone, lastId: lastId };
+        var msgsHtml = t.msgs.map(function(m) {
+          var isMgr = m.sender === 'manager';
+          var txtHtml = m.text ? ' ' + escapeChatHtml(m.text) : '';
+          return '<div style="margin:6px 0;padding:8px 10px;border-radius:8px;background:' + (isMgr ? '#121212' : '#241F10') + ';border-left:3px solid ' + (isMgr ? '#25D366' : '#F4C430') + ';font-size:13px;">' +
+            '<b>' + (isMgr ? '👑 You (Lady T)' : '👤 ' + escapeChatHtml(t.customer)) + ':</b>' + txtHtml +
+            renderAttachmentHtml(m) +
+            '<div style="font-size:10px;color:#888;margin-top:2px;">' + escapeChatHtml(m.time || '') + '</div>' +
+          '</div>';
+        }).join('');
+        return '<div class="card">' +
+          '<div class="order-top" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+            '<span class="order-customer">👤 ' + escapeChatHtml(t.customer) + (t.phone ? ' · ' + escapeChatHtml(t.phone) : '') + '</span>' +
+            '<div style="display:flex;gap:6px;">' +
+              '<button type="button" class="btn-sm btn-outline-gold" onclick="startManagerCall(' + idx + ', \'audio\')">📞 Voice</button>' +
+              '<button type="button" class="btn-sm btn-outline-gold" onclick="startManagerCall(' + idx + ', \'video\')">📹 Video</button>' +
+            '</div>' +
+          '</div>' +
+          msgsHtml +
+          '<div id="mgrAttachPreview-' + idx + '" class="chat-attach-bar" style="display:none;margin-top:6px;border-radius:8px;"></div>' +
+          '<div class="reply-row">' +
+            '<input type="file" id="mgrMsgFile-' + idx + '" style="display:none;" onchange="handleMgrFileSelect(' + idx + ', this)" />' +
+            '<button type="button" class="chat-icon-btn" title="Attach File or Photo" onclick="document.getElementById(\'mgrMsgFile-' + idx + '\').click()">📎</button>' +
+            '<input type="text" id="mgrMsgInput-' + idx + '" placeholder="Reply to ' + escapeChatHtml(t.customer) + '..." onkeydown="if(event.key===\'Enter\') sendManagerReply(' + idx + ');" />' +
+            '<button type="button" class="btn-sm btn-gold" onclick="sendManagerReply(' + idx + ')">💬 Send</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function sendManagerReply(idx) {
+      var info = threadLookup[idx];
+      if (!info) return;
+      var inp = document.getElementById('mgrMsgInput-' + idx);
+      var text = inp.value.trim();
+      var att = pendingMgrFiles[idx] || null;
+      if (!text && !att) return;
+      attendedMsgs[info.threadKey + '_' + info.lastId] = true;
+      localStorage.setItem(ATTENDED_MSGS_KEY, JSON.stringify(attendedMsgs));
+
+      var payload = {
+        customer: info.customer || info.threadKey,
+        phone: info.phone || '',
+        sender: 'manager',
+        text: text,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        date: new Date().toISOString().split('T')[0],
+        ts: Date.now()
+      };
+      if (att) {
+        payload.fileData = att.fileData;
+        payload.fileName = att.fileName;
+        payload.fileType = att.fileType;
+        payload.fileSize = att.fileSize;
+      }
+      inp.value = '';
+      clearMgrFile(idx);
+      messagesCache['mgr_' + Date.now()] = payload;
+      renderMessagesPanel();
+
+      fetch(DB_BASE + '/messages.json', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      }).then(loadMessages).catch(function() {});
+    }
+
+    // ===== Manager WebRTC Voice & Video Call =====
+    var rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
+    var activePC = null, localStream = null, activeCallId = null, activeCallRole = null;
+    var callPollTimer = null, callDurationTimer = null, callSeconds = 0;
+    var addedRemoteCandidates = {}, pendingIncomingCall = null, dismissedCalls = {};
+    var isMuted = false, isCamOff = false;
+
+    function openCallUI(title, peerName, callType) {
+      isMuted = false; isCamOff = false;
+      document.getElementById('btnToggleMute').textContent = '🎙️ Mute';
+      document.getElementById('btnToggleCam').style.display = callType === 'video' ? 'inline-block' : 'none';
+      document.getElementById('btnToggleCam').textContent = '📷 Cam Off';
+      document.getElementById('callTitle').textContent = (callType === 'video' ? '📹 Video Call — ' : '📞 Voice Call — ') + title;
+      document.getElementById('callPeerName').textContent = peerName;
+      document.getElementById('callStatusText').textContent = 'Ringing...';
+      document.getElementById('remoteVideo').style.display = callType === 'video' ? 'block' : 'none';
+      document.getElementById('localVideo').style.display = callType === 'video' ? 'block' : 'none';
+      document.getElementById('callAudioAvatar').style.display = callType === 'video' ? 'none' : 'flex';
+      document.getElementById('callModal').style.display = 'flex';
+    }
+
+    function startCallTimer() {
+      clearInterval(callDurationTimer);
+      callSeconds = 0;
+      callDurationTimer = setInterval(function() {
+        callSeconds++;
+        var m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+        var s = String(callSeconds % 60).padStart(2, '0');
+        document.getElementById('callStatusText').textContent = m + ':' + s;
+      }, 1000);
+    }
+
+    function cleanupCall() {
+      clearInterval(callPollTimer); callPollTimer = null;
+      clearInterval(callDurationTimer); callDurationTimer = null;
+      if (activePC) { try { activePC.close(); } catch (e) {} activePC = null; }
+      if (localStream) {
+        localStream.getTracks().forEach(function(t) { t.stop(); });
+        localStream = null;
+      }
+      document.getElementById('localVideo').srcObject = null;
+      document.getElementById('remoteVideo').srcObject = null;
+      document.getElementById('callModal').style.display = 'none';
+      activeCallId = null; activeCallRole = null; addedRemoteCandidates = {};
+    }
+
+    function endCall() {
+      var cid = activeCallId;
+      cleanupCall();
+      if (cid) {
+        fetch(DB_BASE + '/calls/' + cid + '.json', {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'ended' })
+        }).catch(function() {});
+      }
+    }
+
+    function toggleMute() {
+      if (!localStream) return;
+      isMuted = !isMuted;
+      localStream.getAudioTracks().forEach(function(t) { t.enabled = !isMuted; });
+      document.getElementById('btnToggleMute').textContent = isMuted ? '🔇 Unmute' : '🎙️ Mute';
+    }
+
+    function toggleCamera() {
+      if (!localStream) return;
+      isCamOff = !isCamOff;
+      localStream.getVideoTracks().forEach(function(t) { t.enabled = !isCamOff; });
+      document.getElementById('btnToggleCam').textContent = isCamOff ? '📷 Cam On' : '📷 Cam Off';
+    }
+
+    function setupPeerConnection(callId, role) {
+      activePC = new RTCPeerConnection(rtcConfig);
+      localStream.getTracks().forEach(function(track) { activePC.addTrack(track, localStream); });
+      activePC.ontrack = function(ev) {
+        var rv = document.getElementById('remoteVideo');
+        if (rv.srcObject !== ev.streams[0]) rv.srcObject = ev.streams[0];
+        if (!callDurationTimer) startCallTimer();
+      };
+      activePC.onicecandidate = function(ev) {
+        if (ev.candidate) {
+          var candPath = role === 'caller' ? 'callerCandidates' : 'calleeCandidates';
+          fetch(DB_BASE + '/calls/' + callId + '/' + candPath + '.json', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(ev.candidate.toJSON())
+          }).catch(function() {});
+        }
+      };
+      activePC.onconnectionstatechange = function() {
+        if (activePC && activePC.connectionState === 'connected' && !callDurationTimer) startCallTimer();
+        if (activePC && (activePC.connectionState === 'disconnected' || activePC.connectionState === 'failed')) {
+          endCall();
+        }
+      };
+    }
+
+    function startCallPoll(callId, role) {
+      clearInterval(callPollTimer);
+      callPollTimer = setInterval(function() {
+        fetch(DB_BASE + '/calls/' + callId + '.json')
+          .then(function(r) { return r.ok ? r.json() : null; })
+          .then(function(data) {
+            if (!data || data.status === 'ended' || data.status === 'declined') {
+              cleanupCall();
+              return;
+            }
+            if (role === 'caller' && data.answer && activePC && !activePC.currentRemoteDescription) {
+              activePC.setRemoteDescription(new RTCSessionDescription(data.answer)).catch(function() {});
+              document.getElementById('callStatusText').textContent = 'Connected';
+              if (!callDurationTimer) startCallTimer();
+            }
+            var remoteCandMap = role === 'caller' ? data.calleeCandidates : data.callerCandidates;
+            if (remoteCandMap && activePC && activePC.remoteDescription) {
+              Object.keys(remoteCandMap).forEach(function(ck) {
+                if (!addedRemoteCandidates[ck]) {
+                  addedRemoteCandidates[ck] = true;
+                  activePC.addIceCandidate(new RTCIceCandidate(remoteCandMap[ck])).catch(function() {});
+                }
+              });
+            }
+          }).catch(function() {});
+      }, 1200);
+    }
+
+    function startManagerCall(idx, callType) {
+      var info = threadLookup[idx];
+      if (!info) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('Voice/Video calls require microphone & camera permissions.');
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true, video: callType === 'video' })
+        .then(function(stream) {
+          localStream = stream;
+          document.getElementById('localVideo').srcObject = stream;
+          var callId = 'call_' + Date.now();
+          activeCallId = callId; activeCallRole = 'caller';
+          openCallUI(info.customer, info.customer + (info.phone ? ' (' + info.phone + ')' : ''), callType);
+          setupPeerConnection(callId, 'caller');
+          return activePC.createOffer().then(function(offer) {
+            return activePC.setLocalDescription(offer).then(function() {
+              return fetch(DB_BASE + '/calls/' + callId + '.json', {
+                method: 'PUT', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  callId: callId, callerRole: 'manager', calleeRole: 'customer',
+                  customerName: info.customer, customerPhone: info.phone, callType: callType,
+                  status: 'ringing', offer: { type: offer.type, sdp: offer.sdp }, ts: Date.now()
+                })
+              });
+            });
+          }).then(function() { startCallPoll(callId, 'caller'); });
+        })
+        .catch(function(err) {
+          cleanupCall();
+          alert('Could not access microphone/camera: ' + (err && err.message ? err.message : 'Permission denied'));
+        });
+    }
+
+    function answerIncomingCall() {
+      var call = pendingIncomingCall;
+      document.getElementById('incomingCallModal').style.display = 'none';
+      if (!call) return;
+      dismissedCalls[call.callId] = true;
+      dismissAlert();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('Voice/Video calls require microphone & camera permissions.');
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true, video: call.callType === 'video' })
+        .then(function(stream) {
+          localStream = stream;
+          document.getElementById('localVideo').srcObject = stream;
+          activeCallId = call.callId; activeCallRole = 'callee';
+          openCallUI(call.customerName || 'Customer', (call.customerName || 'Customer') + (call.customerPhone ? ' (' + call.customerPhone + ')' : ''), call.callType || 'audio');
+          setupPeerConnection(call.callId, 'callee');
+          return activePC.setRemoteDescription(new RTCSessionDescription(call.offer))
+            .then(function() { return activePC.createAnswer(); })
+            .then(function(answer) {
+              return activePC.setLocalDescription(answer).then(function() {
+                return fetch(DB_BASE + '/calls/' + call.callId + '.json', {
+                  method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ status: 'connected', answer: { type: answer.type, sdp: answer.sdp } })
+                });
+              });
+            }).then(function() {
+              startCallTimer();
+              startCallPoll(call.callId, 'callee');
+            });
+        })
+        .catch(function(err) {
+          cleanupCall();
+          alert('Could not access microphone/camera: ' + (err && err.message ? err.message : 'Permission denied'));
+        });
+    }
+
+    function declineIncomingCall() {
+      var call = pendingIncomingCall;
+      document.getElementById('incomingCallModal').style.display = 'none';
+      pendingIncomingCall = null;
+      dismissAlert();
+      if (call && call.callId) {
+        dismissedCalls[call.callId] = true;
+        fetch(DB_BASE + '/calls/' + call.callId + '.json', {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'declined' })
+        }).catch(function() {});
+      }
+    }
+
+    function pollIncomingManagerCalls() {
+      if (activeCallId) return;
+      fetch(DB_BASE + '/calls.json')
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(calls) {
+          if (!calls || typeof calls !== 'object') return;
+          var now = Date.now();
+          Object.keys(calls).forEach(function(cid) {
+            var c = calls[cid];
+            if (!c || c.status !== 'ringing' || c.calleeRole !== 'manager' || dismissedCalls[cid]) return;
+            if (now - (c.ts || 0) > 45000) return;
+            if (!pendingIncomingCall || pendingIncomingCall.callId !== cid) {
+              pendingIncomingCall = c;
+              var label = c.callType === 'video' ? 'VIDEO CALL' : 'VOICE CALL';
+              triggerAlert('📞 INCOMING ' + label + ' from ' + (c.customerName || 'Customer') + '!');
+              document.getElementById('incomingCallTitle').textContent = (c.callType === 'video' ? '📹 Incoming Video Call' : '📞 Incoming Voice Call');
+              document.getElementById('incomingCallSub').textContent = (c.customerName || 'Customer') + (c.customerPhone ? ' (' + c.customerPhone + ')' : '') + ' is calling...';
+              document.getElementById('incomingCallModal').style.display = 'flex';
+            }
+          });
+        }).catch(function() {});
+    }
+
+    setInterval(pollIncomingManagerCalls, 2500);
+
+    var customersCache = {};
+    var tempContactPhoto = '';
+    var contactDirectoryList = [];
+
+    function normalizeSAPhone10(raw) {
+      var d = String(raw || '').replace(/\D/g, '');
+      if (d.indexOf('27') === 0 && d.length === 11) d = '0' + d.slice(2);
+      if (d.length === 9 && d[0] !== '0') d = '0' + d;
+      return d.length === 10 ? d : d;
+    }
+
+    function formatDisplayPhone(raw) {
+      var d = normalizeSAPhone10(raw);
+      if (d.length === 10 && d[0] === '0') return d.slice(0,3) + ' ' + d.slice(3,6) + ' ' + d.slice(6);
+      return raw || '';
+    }
+
+    function getLoyaltyBadge(count) {
+      if (count >= 35) return { label: '👑 Gold', color: '#FFD700' };
+      if (count >= 25) return { label: '👑 Silver', color: '#D1D5DB' };
+      if (count >= 10) return { label: '👑 Bronze', color: '#CD7F32' };
+      return { label: '👑 Starter', color: '#8E8E8E' };
+    }
+
+    function loadContacts() {
+      fetch(DB_BASE + '/customers.json')
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(data) {
+          customersCache = data && typeof data === 'object' ? data : {};
+          renderContactsPanel();
+        }).catch(function() { renderContactsPanel(); });
+    }
+
+    function buildMergedContacts() {
+      var map = {};
+      function ensureEntry(phoneRaw, nameRaw) {
+        var key = normalizeSAPhone10(phoneRaw) || String(nameRaw || 'Customer').trim().toLowerCase();
+        if (!key) return null;
+        if (!map[key]) {
+          map[key] = {
+            key: key,
+            name: String(nameRaw || 'Customer').trim(),
+            phone: formatDisplayPhone(phoneRaw),
+            photo: '',
+            notes: '',
+            ordersCount: 0,
+            totalSpent: 0,
+            savedInDir: false
+          };
+        }
+        return map[key];
+      }
+
+      Object.keys(customersCache || {}).forEach(function(k) {
+        var c = customersCache[k];
+        if (!c) return;
+        var entry = ensureEntry(c.phone || k, c.name || 'Customer');
+        if (!entry) return;
+        if (c.name) entry.name = c.name;
+        if (c.phone) entry.phone = formatDisplayPhone(c.phone);
+        if (c.photo) entry.photo = c.photo;
+        if (c.notes) entry.notes = c.notes;
+        entry.savedInDir = true;
+        entry.rawKey = k;
+      });
+
+      if (typeof ordersCache === 'object' && ordersCache) {
+        Object.keys(ordersCache).forEach(function(oid) {
+          var o = ordersCache[oid];
+          if (!o) return;
+          var entry = ensureEntry(o.phone, o.customer);
+          if (!entry) return;
+          if (entry.name === 'Customer' && o.customer) entry.name = o.customer;
+          if (!entry.photo && o.customerPhoto) entry.photo = o.customerPhoto;
+          entry.ordersCount += 1;
+          var amt = parseFloat(String(o.total || '0').replace(/[^0-9.]/g, '')) || 0;
+          entry.totalSpent += amt;
+        });
+      }
+
+      Object.keys(messagesCache || {}).forEach(function(mid) {
+        var m = messagesCache[mid];
+        if (!m || m.sender === 'manager') return;
+        var entry = ensureEntry(m.phone, m.customer);
+        if (!entry) return;
+        if (entry.name === 'Customer' && m.customer) entry.name = m.customer;
+      });
+
+      return Object.values(map).sort(function(a, b) {
+        return a.name.localeCompare(b.name);
+      });
+    }
+
+    function renderContactsPanel() {
+      var listEl = document.getElementById('contactsList');
+      if (!listEl) return;
+      var q = (document.getElementById('contactSearchInput').value || '').trim().toLowerCase();
+      var all = buildMergedContacts();
+      contactDirectoryList = all;
+      document.getElementById('contactsCount').textContent = all.length;
+
+      var filtered = all.filter(function(c) {
+        if (!q) return true;
+        return c.name.toLowerCase().indexOf(q) !== -1 || c.phone.toLowerCase().indexOf(q) !== -1 || (c.notes || '').toLowerCase().indexOf(q) !== -1;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="card" style="color:#B8B8B8;">No matching contacts found. Tap <b>➕ Add Contact</b> to add one!</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(function(c, i) {
+        var realIdx = all.indexOf(c);
+        var initials = (c.name || 'C').split(' ').map(function(w) { return w[0] || ''; }).join('').slice(0,2).toUpperCase();
+        var avatarHtml = c.photo
+          ? '<img class="contact-avatar" src="' + c.photo + '" alt="' + escapeChatHtml(c.name) + '" />'
+          : '<div class="contact-avatar">' + escapeChatHtml(initials || 'C') + '</div>';
+        var tier = getLoyaltyBadge(c.ordersCount);
+        return '<div class="contact-row">' +
+          '<div class="contact-left">' +
+            avatarHtml +
+            '<div class="contact-info">' +
+              '<div class="contact-name">' + escapeChatHtml(c.name) + ' <span class="tier-pill" style="color:' + tier.color + ';">' + tier.label + '</span></div>' +
+              '<div class="contact-phone">' + (c.phone ? '📞 ' + escapeChatHtml(c.phone) : 'No phone') + '</div>' +
+              '<div class="contact-meta">Orders: <b>' + c.ordersCount + '</b> · Spent: <b>R' + c.totalSpent.toFixed(2) + '</b>' + (c.notes ? ' · ' + escapeChatHtml(c.notes) : '') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="contact-actions">' +
+            '<button type="button" class="btn-sm btn-outline-gold" title="Voice Call" onclick="callDirectoryContact(' + realIdx + ', \'audio\')">📞</button>' +
+            '<button type="button" class="btn-sm btn-outline-gold" title="Video Call" onclick="callDirectoryContact(' + realIdx + ', \'video\')">📹</button>' +
+            '<button type="button" class="btn-sm btn-outline-gold" title="Message" onclick="messageDirectoryContact(' + realIdx + ')">💬</button>' +
+            '<button type="button" class="btn-sm btn-gold" title="Save to Phone Contacts (.vcf)" onclick="downloadContactVCard(' + realIdx + ')">📇 Add to Contacts</button>' +
+            '<button type="button" class="btn-sm btn-outline-gold" title="Edit Contact" onclick="editDirectoryContact(' + realIdx + ')">✏️</button>' +
+            (c.savedInDir ? '<button type="button" class="btn-sm" style="background:#3A1515;color:#FF8A8A;border:1px solid #FF5252;" title="Delete" onclick="deleteDirectoryContact(' + realIdx + ')">🗑️</button>' : '') +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function openAddContactForm() {
+      tempContactPhoto = '';
+      document.getElementById('editContactKey').value = '';
+      document.getElementById('contactFormTitle').textContent = '➕ Add New Contact';
+      document.getElementById('contactNameInput').value = '';
+      document.getElementById('contactPhoneInput').value = '';
+      document.getElementById('contactNotesInput').value = '';
+      document.getElementById('contactFormPhotoPreview').style.display = 'none';
+      document.getElementById('contactFormAvatarPlaceholder').style.display = 'flex';
+      document.getElementById('contactFormCard').classList.add('show');
+    }
+
+    function closeContactForm() {
+      document.getElementById('contactFormCard').classList.remove('show');
+    }
+
+    function handleContactPhotoSelect(input) {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      readAttachmentFile(file, function(att) {
+        tempContactPhoto = att.fileData;
+        var img = document.getElementById('contactFormPhotoPreview');
+        img.src = tempContactPhoto;
+        img.style.display = 'block';
+        document.getElementById('contactFormAvatarPlaceholder').style.display = 'none';
+      });
+      input.value = '';
+    }
+
+    function editDirectoryContact(idx) {
+      var c = contactDirectoryList[idx];
+      if (!c) return;
+      tempContactPhoto = c.photo || '';
+      document.getElementById('editContactKey').value = c.rawKey || c.key;
+      document.getElementById('contactFormTitle').textContent = '✏️ Edit Contact — ' + c.name;
+      document.getElementById('contactNameInput').value = c.name || '';
+      document.getElementById('contactPhoneInput').value = c.phone || '';
+      document.getElementById('contactNotesInput').value = c.notes || '';
+      if (tempContactPhoto) {
+        var img = document.getElementById('contactFormPhotoPreview');
+        img.src = tempContactPhoto; img.style.display = 'block';
+        document.getElementById('contactFormAvatarPlaceholder').style.display = 'none';
+      } else {
+        document.getElementById('contactFormPhotoPreview').style.display = 'none';
+        document.getElementById('contactFormAvatarPlaceholder').style.display = 'flex';
+      }
+      document.getElementById('contactFormCard').classList.add('show');
+    }
+
+    function saveManagerContact() {
+      var name = (document.getElementById('contactNameInput').value || '').trim();
+      var rawPhone = (document.getElementById('contactPhoneInput').value || '').trim();
+      var notes = (document.getElementById('contactNotesInput').value || '').trim();
+      if (!name || !rawPhone) {
+        alert('Please enter both Full Name and Phone Number.');
+        return;
+      }
+      var norm = normalizeSAPhone10(rawPhone);
+      var key = (document.getElementById('editContactKey').value || norm || ('c_' + Date.now())).replace(/[.#$\[\]\/]/g, '_');
+      var formatted = formatDisplayPhone(rawPhone);
+      var payload = {
+        name: name,
+        phone: formatted,
+        phoneKey: norm || key,
+        photo: tempContactPhoto || '',
+        notes: notes,
+        updatedAt: Date.now()
+      };
+      customersCache[key] = payload;
+      closeContactForm();
+      renderContactsPanel();
+      fetch(DB_BASE + '/customers/' + encodeURIComponent(key) + '.json', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      }).then(loadContacts).catch(function() {});
+    }
+
+    function deleteDirectoryContact(idx) {
+      var c = contactDirectoryList[idx];
+      if (!c || !c.rawKey) return;
+      if (!confirm('Remove ' + c.name + ' from saved directory?')) return;
+      delete customersCache[c.rawKey];
+      renderContactsPanel();
+      fetch(DB_BASE + '/customers/' + encodeURIComponent(c.rawKey) + '.json', { method: 'DELETE' }).catch(function() {});
+    }
+
+    function downloadContactVCard(idx) {
+      var c = contactDirectoryList[idx];
+      if (!c) return;
+      var tel = normalizeSAPhone10(c.phone) || c.phone;
+      var vcf = [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        'FN:' + c.name,
+        'TEL;TYPE=CELL:' + tel,
+        c.notes ? 'NOTE:' + c.notes : '',
+        'ORG:Lady T House Takeaways Customer',
+        'END:VCARD'
+      ].filter(Boolean).join('\r\n');
+      var blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = (c.name || 'customer').replace(/[^a-z0-9]/gi, '_') + '.vcf';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function callDirectoryContact(idx, callType) {
+      var c = contactDirectoryList[idx];
+      if (!c) return;
+      threadLookup['dir_' + idx] = { threadKey: c.phone || c.name, customer: c.name, phone: c.phone, lastId: '' };
+      startManagerCall('dir_' + idx, callType);
+    }
+
+    function messageDirectoryContact(idx) {
+      var c = contactDirectoryList[idx];
+      if (!c) return;
+      var msgTabBtn = document.querySelector(".tab-btn[onclick*='messagesPanel']");
+      switchTab('messagesPanel', msgTabBtn);
+    }
+
+    function handleManagerFloatingBack() {
+      var modals = ['ringtoneModal', 'slipModal', 'contactFormCard'];
+      var closedAny = false;
+      modals.forEach(function(mId) {
+        var el = document.getElementById(mId);
+        if (el && (el.style.display === 'flex' || el.style.display === 'block')) {
+          el.style.display = 'none';
+          closedAny = true;
+        }
+      });
+      if (closedAny) { updateManagerReturnButtonVisibility(); return; }
+
+      var activeTab = document.querySelector('.tabs .tab-btn.active');
+      if (activeTab && !activeTab.getAttribute('onclick').includes('ordersPanel')) {
+        var liveTabBtn = document.querySelector(".tabs .tab-btn[onclick*='ordersPanel']");
+        if (liveTabBtn) switchTab('ordersPanel', liveTabBtn);
+      } else {
+        exitManager();
+      }
+      updateManagerReturnButtonVisibility();
+    }
+
+    function updateManagerReturnButtonVisibility() {
+      var btn = document.getElementById('floatingBackBtn');
+      if (!btn) return;
+      var modals = ['ringtoneModal', 'slipModal', 'contactFormCard'];
+      var isModalOpen = modals.some(function(mId) {
+        var el = document.getElementById(mId);
+        return el && (el.style.display === 'flex' || el.style.display === 'block');
+      });
+      var activeTab = document.querySelector('.tabs .tab-btn.active');
+      var isSubTab = activeTab && !activeTab.getAttribute('onclick').includes('ordersPanel');
+      if (isModalOpen || isSubTab) {
+        btn.style.display = 'inline-flex';
+      } else {
+        btn.style.display = 'none';
+      }
+    }
+    window.addEventListener('click', updateManagerReturnButtonVisibility);
+
+    var isTogglingMenu = false;
+    window.toggleManagerMenu = function(e) {
+      if (e) {
+        if (e.stopPropagation) e.stopPropagation();
+        if (e.preventDefault) e.preventDefault();
+      }
+      isTogglingMenu = true;
+      setTimeout(function() { isTogglingMenu = false; }, 300);
+      var menu = document.getElementById('managerDropdownMenu');
+      if (menu) {
+        var isHidden = (menu.style.display === 'none' || menu.style.display === '' || !menu.classList.contains('show'));
+        if (isHidden) {
+          menu.classList.add('show');
+          menu.style.display = 'block';
+        } else {
+          menu.classList.remove('show');
+          menu.style.display = 'none';
+        }
+      }
+    };
+
+    window.closeManagerMenu = function() {
+      var menu = document.getElementById('managerDropdownMenu');
+      if (menu) {
+        menu.classList.remove('show');
+        menu.style.display = 'none';
+      }
+    };
+
+    document.addEventListener('click', function(e) {
+      if (isTogglingMenu) return;
+      var menu = document.getElementById('managerDropdownMenu');
+      if (menu && !menu.contains(e.target)) {
+        closeManagerMenu();
+      }
+    });
+
+    window.setTheme = function(themeName) {
+      document.body.className = '';
+      if (themeName !== 'dark-gold') {
+        document.body.classList.add('theme-' + themeName);
+      }
+      localStorage.setItem('ladyts_manager_theme', themeName);
+    };
+
+    (function() {
+      var savedTheme = localStorage.getItem('ladyts_manager_theme');
+      if (savedTheme && savedTheme !== 'dark-gold') {
+        document.body.classList.add('theme-' + savedTheme);
+      }
+    })();
+
+    function toggleSubMenu(subId) {
+      var el = document.getElementById(subId);
+      if (el) {
+        el.style.display = (el.style.display === 'flex' || el.style.display === 'block') ? 'none' : 'flex';
+      }
+    }
+
+    function setTheme(themeName) {
+      document.body.className = '';
+      if (themeName !== 'dark-gold') {
+        document.body.classList.add('theme-' + themeName);
+      }
+      localStorage.setItem('ladyts_manager_theme', themeName);
+    }
+
+    (function() {
+      var savedTheme = localStorage.getItem('ladyts_manager_theme');
+      if (savedTheme && savedTheme !== 'dark-gold') {
+        document.body.classList.add('theme-' + savedTheme);
+      }
+    })();
+
+    var activeSyncInterval = Number(localStorage.getItem('ladyts_sync_interval') || 5000);
+    var globalSyncTimer = null;
+
+    function openSyncTimerModal() {
+      var sel = document.getElementById('syncIntervalSelect');
+      if (sel) sel.value = activeSyncInterval || 5000;
+      var modal = document.getElementById('syncTimerModal');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function closeSyncTimerModal() {
+      var modal = document.getElementById('syncTimerModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function updateSyncInterval(ms) {
+      activeSyncInterval = Number(ms);
+      if (globalSyncTimer) clearInterval(globalSyncTimer);
+      globalSyncTimer = setInterval(function() {
+        loadOrders();
+        loadReviews();
+        loadMessages();
+        loadContacts();
+      }, activeSyncInterval);
+      localStorage.setItem('ladyts_sync_interval', activeSyncInterval);
+    }
+
+    function openManagerOrderHistory() {
+      var list = document.getElementById('managerHistoryList');
+      var modal = document.getElementById('managerHistoryModal');
+      if (list) list.innerHTML = 'Loading order history...';
+      if (modal) modal.style.display = 'flex';
+
+      fetch(DB_BASE + '/orders.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(data) {
+          var orders = [];
+          if (data && typeof data === 'object') {
+            Object.keys(data).forEach(function(k) {
+              var o = data[k];
+              if (o) { o.id = k; orders.push(o); }
+            });
+          }
+          if (!list) return;
+          if (orders.length === 0) {
+            list.innerHTML = '<div style="color:#B8B8B8;text-align:center;font-size:13px;padding:16px;">No orders recorded yet.</div>';
+          } else {
+            var html = '';
+            orders.slice().reverse().forEach(function(o, idx) {
+              html += '<div style="background:#151515;border:1px solid #2A2A2A;border-radius:10px;padding:10px;font-size:13px;">' +
+                '<div style="display:flex;justify-content:space-between;color:var(--gold-bright);font-weight:700;"><span>Order #' + (o.orderNumber || ('#00' + idx)) + '</span><span>' + (o.total || 'R0.00') + '</span></div>' +
+                '<div style="color:#FFF;font-size:12px;margin:3px 0;">Customer: ' + (o.customer || 'Walk-in') + ' (' + (o.phone || 'No phone') + ')</div>' +
+                '<div style="color:#B8B8B8;font-size:12px;margin:2px 0;">Items: ' + (o.items || '') + '</div>' +
+                '<div style="font-size:11px;color:#888;">Status: ' + (o.status || 'NEW') + ' | Date: ' + (o.date || 'Today') + ' ' + (o.time || '') + '</div>' +
+              '</div>';
+            });
+            list.innerHTML = html;
+          }
+        }).catch(function() {
+          if (list) list.innerHTML = '<div style="color:#FF6B6B;text-align:center;font-size:13px;padding:16px;">Failed to load order history from cloud.</div>';
+        });
+    }
+
+    var liveMediaStream = null;
+    var liveAudioCtx = null;
+    var liveAudioSource = null;
+    var liveAudioProcessor = null;
+    var fullStreamRecorder = null;
+    window.fullStreamChunksList = [];
+    var manualClipRecorder = null;
+    window.manualClipChunksList = [];
+    var isManualRecording = false;
+    var manualRecTimer = null;
+    var manualRecSeconds = 0;
+    var isManagerLive = false;
+    var livePollTimer = null;
+    var knownReactionKeys = {};
+
+    function startTrueMp4Recording(stream) {
+      var chunks = [];
+      var rec = null;
+      try {
+        rec = new MediaRecorder(stream, { mimeType: 'video/mp4', videoBitsPerSecond: 4000000, audioBitsPerSecond: 128000 });
+      } catch (err1) {
+        try {
+          rec = new MediaRecorder(stream, { mimeType: 'video/mp4' });
+        } catch (err2) {
+          rec = new MediaRecorder(stream);
+        }
+      }
+      rec.ondataavailable = function(e) {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+      rec.start(500);
+      return {
+        stop: function(callback) {
+          rec.onstop = function() {
+            var blob = new Blob(chunks, { type: 'video/mp4' });
+            if (callback) callback(blob);
+          };
+          try { rec.requestData(); rec.stop(); } catch (e) {
+            var blob = new Blob(chunks, { type: 'video/mp4' });
+            if (callback) callback(blob);
+          }
+        }
+      };
+    }
+
+    function initFullStreamRecording(stream) {
+      return startTrueMp4Recording(stream);
+    }
+
+    function initManualClipRecording(stream) {
+      return startTrueMp4Recording(stream);
+    }
+
+    var liveStreamTimecodeTimer = null;
+    var liveStreamSeconds = 0;
+
+    window.openManagerGoLiveModal = function() {
+      var modal = document.getElementById('managerLiveModal');
+      if (modal) modal.style.display = 'flex';
+
+      var headerTitle = document.getElementById('liveStudioHeaderTitle');
+      if (headerTitle) headerTitle.textContent = '📷 STUDIO SETUP';
+      var btnStart = document.getElementById('btnStartLiveNow');
+      if (btnStart) btnStart.style.display = 'inline-block';
+      var btnStopAction = document.getElementById('btnStopLiveAction');
+      if (btnStopAction) btnStopAction.style.display = 'none';
+      var statusBadgeText = document.getElementById('liveStatusBadgeText');
+      if (statusBadgeText) statusBadgeText.textContent = '📷 Studio Preview';
+      var timecodeBadge = document.getElementById('liveStreamTimecode');
+      if (timecodeBadge) timecodeBadge.style.display = 'none';
+      var viewerBadge = document.getElementById('liveViewerCount');
+      if (viewerBadge) viewerBadge.style.display = 'none';
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('Camera & Microphone permissions required to Go Live.');
+        return;
+      }
+
+      var videoConstraints = { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' };
+      navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: true })
+        .catch(function() {
+          return navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        })
+        .then(function(stream) {
+          liveMediaStream = stream;
+          var prev = document.getElementById('managerLivePreview');
+          if (prev) {
+            prev.srcObject = stream;
+            prev.muted = true;
+            prev.play().catch(function() {});
+          }
+        })
+        .catch(function(err) {
+          alert('Could not start live camera/mic preview: ' + (err.message || err));
+        });
+    };
+
+    window.startBroadcastingNow = function() {
+      if (!liveMediaStream) {
+        alert('Camera preview is not ready yet. Please wait or check camera permissions.');
+        return;
+      }
+      if (isManagerLive) return;
+
+      isManagerLive = true;
+      liveStreamSeconds = 0;
+
+      var headerTitle = document.getElementById('liveStudioHeaderTitle');
+      if (headerTitle) headerTitle.textContent = '🔴 BROADCASTING LIVE';
+      var btnStart = document.getElementById('btnStartLiveNow');
+      if (btnStart) btnStart.style.display = 'none';
+      var btnStopHeader = document.getElementById('btnStopLiveHeader');
+      if (btnStopHeader) btnStopHeader.style.display = 'inline-block';
+      var btnStopAction = document.getElementById('btnStopLiveAction');
+      if (btnStopAction) btnStopAction.style.display = 'inline-block';
+      var statusBadgeText = document.getElementById('liveStatusBadgeText');
+      if (statusBadgeText) statusBadgeText.textContent = '🔴 LIVE';
+      var timecodeBadge = document.getElementById('liveStreamTimecode');
+      if (timecodeBadge) {
+        timecodeBadge.style.display = 'inline';
+        timecodeBadge.textContent = '🔴 LIVE 00:00';
+      }
+      var viewerBadge = document.getElementById('liveViewerCount');
+      if (viewerBadge) viewerBadge.style.display = 'inline';
+
+      try {
+        fullStreamRecorder = initFullStreamRecording(liveMediaStream);
+      } catch (e) {}
+
+      try {
+        liveAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (liveAudioCtx.state === 'suspended') liveAudioCtx.resume();
+        liveAudioSource = liveAudioCtx.createMediaStreamSource(liveMediaStream);
+        liveAudioProcessor = liveAudioCtx.createScriptProcessor(2048, 1, 1);
+        liveAudioProcessor.onaudioprocess = function(e) {
+          if (!isManagerLive) return;
+          var inputData = e.inputBuffer.getChannelData(0);
+          var pcm16 = new Int16Array(inputData.length);
+          for (var i = 0; i < inputData.length; i++) {
+            var s = Math.max(-1, Math.min(1, inputData[i]));
+            pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+          }
+          var uint8 = new Uint8Array(pcm16.buffer);
+          var binary = '';
+          var len = uint8.byteLength;
+          for (var j = 0; j < len; j++) {
+            binary += String.fromCharCode(uint8[j]);
+          }
+          var base64PCM = btoa(binary);
+
+          fetch(DB_BASE + '/liveStream/pcmChunk.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pcm: base64PCM, ts: Date.now() })
+          }).catch(function() {});
+        };
+        liveAudioSource.connect(liveAudioProcessor);
+        liveAudioProcessor.connect(liveAudioCtx.destination);
+      } catch (e) {}
+
+      if (liveStreamTimecodeTimer) clearInterval(liveStreamTimecodeTimer);
+      liveStreamTimecodeTimer = setInterval(function() {
+        liveStreamSeconds++;
+        var mins = Math.floor(liveStreamSeconds / 60);
+        var secs = liveStreamSeconds % 60;
+        var formatted = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+        if (timecodeBadge) timecodeBadge.textContent = '🔴 LIVE ' + formatted;
+      }, 1000);
+
+      var now = Date.now();
+      fetch(DB_BASE + '/liveStream.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          status: 'LIVE',
+          title: '🔴 Lady T is LIVE NOW! Watch & Interact Live',
+          managerName: 'Lady T',
+          startTime: now,
+          ts: now
+        })
+      }).catch(function() {});
+
+      startManagerLivePolling();
+    };
+
+    var isManualRecording = false;
+    var isFullScreenLive = false;
+    var controlsFadeTimer = null;
+
+    window.toggleFullScreenLive = function() {
+      isFullScreenLive = !isFullScreenLive;
+      var card = document.getElementById('liveStudioCard');
+      var viewfinder = document.getElementById('liveViewfinderBox');
+      var chatBox = document.getElementById('managerLiveChatBox');
+      if (!card || !viewfinder) return;
+
+      if (isFullScreenLive) {
+        card.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;max-width:100vw;max-height:100vh;border-radius:0;border:none;padding:0;background:#000;z-index:10030;';
+        viewfinder.style.cssText = 'position:absolute;inset:0;width:100vw;height:100vh;border-radius:0;border:none;margin:0;z-index:1;';
+        if (chatBox) {
+          chatBox.style.cssText = 'position:absolute;bottom:70px;left:12px;right:12px;height:140px;overflow-y:auto;background:rgba(0,0,0,0.4);border:none;z-index:16;pointer-events:none;';
+        }
+        startControlsAutoFade();
+      } else {
+        card.style.cssText = 'max-width:540px;width:100%;max-height:94vh;overflow-y:auto;background:#1C1C1C;padding:16px;border-radius:16px;border:2px solid var(--gold);display:flex;flex-direction:column;';
+        viewfinder.style.cssText = 'position:relative;width:100%;height:240px;background:#000;border-radius:14px;overflow:hidden;border:2px solid #FF3B3B;margin-bottom:10px;flex-shrink:0;';
+        if (chatBox) {
+          chatBox.style.cssText = 'height:90px;overflow-y:auto;background:#0D0D0D;padding:8px;border-radius:10px;border:1px solid #333;margin-bottom:8px;flex-shrink:0;';
+        }
+        showAllStudioControls();
+        if (controlsFadeTimer) clearTimeout(controlsFadeTimer);
+      }
+    };
+
+    window.handleStudioScreenTap = function() {
+      if (!isFullScreenLive) return;
+      showAllStudioControls();
+      startControlsAutoFade();
+    };
+
+    function showAllStudioControls() {
+      var elems = ['liveHeaderControls', 'liveViewfinderActions', 'liveTopBadgeRow', 'liveChatTitleLabel', 'liveChatInputRow'];
+      elems.forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.style.opacity = '1';
+      });
+    }
+
+    function startControlsAutoFade() {
+      if (controlsFadeTimer) clearTimeout(controlsFadeTimer);
+      controlsFadeTimer = setTimeout(function() {
+        if (!isFullScreenLive) return;
+        var elems = ['liveHeaderControls', 'liveViewfinderActions', 'liveTopBadgeRow', 'liveChatTitleLabel', 'liveChatInputRow'];
+        elems.forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el) el.style.opacity = '0';
+        });
+      }, 5000);
+    }
+
+    window.openAddAdvertForm = function() {
+      var card = document.getElementById('advertFormCard');
+      if (card) card.style.display = 'block';
+    };
+
+    window.closeAdvertForm = function() {
+      var card = document.getElementById('advertFormCard');
+      if (card) card.style.display = 'none';
+      var t = document.getElementById('advertTitleInput'); if (t) t.value = '';
+      var d = document.getElementById('advertDescInput'); if (d) d.value = '';
+      var f = document.getElementById('advertVideoFileInput'); if (f) f.value = '';
+      var p = document.getElementById('advertVideoPreview'); if (p) p.style.display = 'none';
+      recordedVoiceoverData = '';
+    };
+
+    window.previewAdvertVideo = function(input) {
+      var file = input.files[0];
+      var vid = document.getElementById('advertVideoPreview');
+      if (!file) { if (vid) vid.style.display = 'none'; return; }
+      if (vid) {
+        vid.src = URL.createObjectURL(file);
+        vid.style.display = 'block';
+      }
+    };
+
+    window.publishVideoAdvert = function() {
+      var title = document.getElementById('advertTitleInput').value.trim();
+      var desc = document.getElementById('advertDescInput').value.trim();
+      var fileInput = document.getElementById('advertVideoFileInput');
+      var soundPreset = document.getElementById('advertSoundPreset').value;
+      var expiryDays = Number(document.getElementById('advertExpiryDays').value || 3);
+      var file = fileInput.files[0];
+      if (!title) { alert('Please enter an advert title!'); return; }
+      if (!file) { alert('Please select a video file to upload!'); return; }
+
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var videoData = e.target.result;
+        var now = Date.now();
+        var expiryTs = now + (expiryDays * 24 * 60 * 60 * 1000);
+        var advertPayload = {
+          title: title,
+          desc: desc,
+          videoData: videoData,
+          voiceoverData: recordedVoiceoverData || '',
+          soundPreset: soundPreset,
+          date: new Date().toLocaleDateString(),
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          ts: now,
+          expiryTs: expiryTs
+        };
+
+        fetch(DB_BASE + '/adverts.json', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(advertPayload)
+        }).then(function() {
+          alert('📢 Video Advert published successfully to your website for ' + expiryDays + ' days!');
+          closeAdvertForm();
+          loadAdverts();
+        }).catch(function(err) {
+          alert('Failed to publish advert: ' + err.message);
+        });
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.loadAdverts = function() {
+      var container = document.getElementById('advertsList');
+      if (!container) return;
+      fetch(DB_BASE + '/adverts.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(data) {
+          if (!data || typeof data !== 'object') {
+            container.innerHTML = '<div class="card">No video adverts posted yet. Tap "Post / Add New Advert" above!</div>';
+            return;
+          }
+          var html = '';
+          var now = Date.now();
+          Object.keys(data).reverse().forEach(function(key) {
+            var adv = data[key];
+            var comments = adv.comments ? Object.values(adv.comments) : [];
+            var isExpired = adv.expiryTs && now > adv.expiryTs;
+            var statusBadge = isExpired ? '<span style="color:#FF5555;font-weight:800;"> (Expired)</span>' : '<span style="color:#5CE68A;font-weight:800;"> (Active Live)</span>';
+
+            html += '<div class="card" style="border:1.5px solid var(--gold);margin-bottom:14px;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+                '<div><strong style="color:var(--gold-bright);font-size:16px;">' + adv.title + '</strong>' + statusBadge + '</div>' +
+                '<button class="btn-sm btn-danger" onclick="deleteAdvert(\'' + key + '\')">🗑️ Remove / Delete Advert</button>' +
+              '</div>' +
+              '<p style="font-size:13px;color:#DDD;margin-bottom:8px;">' + (adv.desc || '') + '</p>' +
+              '<video src="' + adv.videoData + '" controls playsinline webkit-playsinline preload="auto" style="width:100%;max-height:280px;border-radius:10px;background:#000;margin-bottom:8px;"></video>';
+
+            if (adv.voiceoverData) {
+              html += '<div style="font-size:12px;color:var(--gold);margin-bottom:4px;">🎙️ Attached Voiceover Audio:</div>' +
+                '<audio src="' + adv.voiceoverData + '" controls style="width:100%;height:36px;margin-bottom:10px;"></audio>';
+            }
+
+            html += '<div style="font-size:12px;color:var(--gold);font-weight:700;margin-bottom:4px;">💬 Customer Comments (' + comments.length + '):</div>' +
+              '<div style="max-height:140px;overflow-y:auto;background:#111;padding:8px;border-radius:8px;">';
+            if (comments.length === 0) {
+              html += '<div style="font-size:12px;color:#888;">No comments on this advert yet.</div>';
+            } else {
+              comments.forEach(function(c) {
+                html += '<div style="font-size:12px;margin-bottom:4px;border-bottom:1px solid #222;padding-bottom:3px;">' +
+                  '<strong style="color:#FFF;">' + (c.author || 'Customer') + ':</strong> <span style="color:#CCC;">' + c.text + '</span>' +
+                '</div>';
+              });
+            }
+            html += '</div></div>';
+          });
+          container.innerHTML = html;
+        }).catch(function() {
+          container.innerHTML = '<div class="card">Failed to load adverts.</div>';
+        });
+    };
+
+    window.deleteAdvert = function(advId) {
+      if (!confirm('Are you sure you want to delete this video advert from the website?')) return;
+      fetch(DB_BASE + '/adverts/' + advId + '.json', { method: 'DELETE' })
+        .then(function() {
+          alert('🗑️ Video Advert removed successfully.');
+          setTimeout(loadAdverts, 350);
+        }).catch(function() {
+          setTimeout(loadAdverts, 350);
+        });
+    };
+
+    window.toggleLiveManualRecord = function() {
+      var btn = document.getElementById('btnToggleRec');
+      var badge = document.getElementById('recStatusBadge');
+      if (!isManualRecording) {
+        if (!liveMediaStream) { alert('Camera stream not active!'); return; }
+        try {
+          manualClipRecorder = initManualClipRecording(liveMediaStream);
+          isManualRecording = true;
+          manualRecSeconds = 0;
+
+          if (btn) {
+            btn.textContent = '⏹️ STOP REC';
+            btn.className = 'btn-sm btn-danger';
+          }
+
+          if (badge) {
+            badge.style.display = 'inline';
+            badge.textContent = '🔴 00:00';
+          }
+
+          if (manualRecTimer) clearInterval(manualRecTimer);
+          manualRecTimer = setInterval(function() {
+            manualRecSeconds++;
+            var mins = Math.floor(manualRecSeconds / 60);
+            var secs = manualRecSeconds % 60;
+            var formattedTime = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+            if (badge) badge.textContent = '🔴 ' + formattedTime;
+          }, 1000);
+
+        } catch (e) {
+          alert('Could not start manual recording: ' + e.message);
+        }
+      } else {
+        if (manualRecTimer) { clearInterval(manualRecTimer); manualRecTimer = null; }
+        isManualRecording = false;
+
+        if (btn) {
+          btn.textContent = '🔴 REC';
+          btn.className = 'btn-sm btn-gold';
+        }
+        if (badge) {
+          badge.style.display = 'none';
+        }
+
+        if (manualClipRecorder) {
+          manualClipRecorder.stop(function(blob) {
+            var kbSize = Math.round(blob.size / 1024);
+            if (confirm('⏹️ Manual Clip Recording stopped (' + manualRecSeconds + 's, ' + kbSize + ' KB)!\n\nWould you like to SAVE this Video Clip to your Phone Gallery?\n\n(Click OK to Save Clip, or Cancel to Discard)')) {
+              var reader = new FileReader();
+              reader.onload = function(e) {
+                var base64Video = e.target.result;
+                var now = Date.now();
+                var fileName = 'LadyT_Clip_' + now + '.mp4';
+                if (window.AndroidApp && window.AndroidApp.saveVideoToGallery) {
+                  window.AndroidApp.saveVideoToGallery(base64Video, fileName);
+                } else {
+                  var a = document.createElement('a');
+                  a.href = base64Video;
+                  a.download = fileName;
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                }
+                alert('🎬 Manual Video Clip saved to Phone Gallery!');
+              };
+              reader.readAsDataURL(blob);
+            } else {
+              alert('🗑️ Manual Video Clip discarded.');
+            }
+          });
+        }
+      }
+    };
+
+    window.shareLiveStreamLink = function() {
+      var url = 'https://davidcoert7-byte.github.io/LadyT-s-Take-Aways/';
+      var text = '🔴 Watch Lady T LIVE NOW! Join the live stream: ' + url;
+      if (navigator.share) {
+        navigator.share({ title: '🔴 Lady T Live Stream', text: text, url: url }).catch(function() {});
+      } else {
+        window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(text), '_blank');
+      }
+    };
+
+    var isEndingStream = false;
+    window.endManagerLiveStream = function() {
+      if (!isManagerLive && !isEndingStream) return;
+      if (isEndingStream && !isManagerLive) return;
+      isEndingStream = true;
+      var wasLive = isManagerLive;
+      isManagerLive = false;
+      isManualRecording = false;
+
+      if (manualRecTimer) { clearInterval(manualRecTimer); manualRecTimer = null; }
+      if (manualClipRecorder && manualClipRecorder.state !== 'inactive') {
+        try { manualClipRecorder.stop(); } catch (e) {}
+      }
+
+      if (liveAudioProcessor) { try { liveAudioProcessor.disconnect(); } catch (e) {} liveAudioProcessor = null; }
+      if (liveAudioSource) { try { liveAudioSource.disconnect(); } catch (e) {} liveAudioSource = null; }
+      if (liveAudioCtx) { try { liveAudioCtx.close(); } catch (e) {} liveAudioCtx = null; }
+
+      if (livePollTimer) clearInterval(livePollTimer);
+
+      var modal = document.getElementById('managerLiveModal');
+      if (modal) modal.style.display = 'none';
+      var btnStopHeader = document.getElementById('btnStopLiveHeader');
+      if (btnStopHeader) btnStopHeader.style.display = 'none';
+      var btnStart = document.getElementById('btnStartLiveNow');
+      if (btnStart) btnStart.style.display = 'inline-block';
+
+      fetch(DB_BASE + '/liveStream.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'ENDED', ts: Date.now() })
+      }).catch(function() {});
+
+      var cleanedUp = false;
+      var finishStreamCleanup = function() {
+        if (cleanedUp) return;
+        cleanedUp = true;
+
+        if (liveMediaStream) {
+          liveMediaStream.getTracks().forEach(function(t) {
+            try { t.stop(); } catch (e) {}
+          });
+          liveMediaStream = null;
+        }
+        var prev = document.getElementById('managerLivePreview');
+        if (prev) {
+          try { prev.pause(); } catch (e) {}
+          prev.srcObject = null;
+        }
+
+        if (wasLive) {
+          wasLive = false;
+          if (confirm('🔴 Live Stream Broadcast ended!\n\nWould you like to SAVE this Live Broadcast Stream to your Phone Gallery & publish as a 3-Day Video Advert?\n\n(Click OK to Save Live Stream, or Cancel to Delete)')) {
+            if (fullStreamRecorder) {
+              var recToStop = fullStreamRecorder;
+              fullStreamRecorder = null;
+              recToStop.stop(function(blob) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                  var base64Video = e.target.result;
+                  var now = Date.now();
+                  var fileName = 'LadyT_Live_' + now + '.mp4';
+
+                  if (window.AndroidApp && window.AndroidApp.saveVideoToGallery) {
+                    window.AndroidApp.saveVideoToGallery(base64Video, fileName);
+                  } else {
+                    var a = document.createElement('a');
+                    a.href = base64Video;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                  }
+
+                  var advertPayload = {
+                    title: '🔴 Saved Live Stream — Lady T',
+                    desc: 'Recorded live broadcast special!',
+                    videoData: base64Video,
+                    date: new Date().toLocaleDateString(),
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    ts: now,
+                    expiryTs: now + (3 * 24 * 60 * 60 * 1000)
+                  };
+                  fetch(DB_BASE + '/adverts.json', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(advertPayload)
+                  }).then(function() {
+                    alert('💾 Live Stream video saved to Phone Gallery as MP4!');
+                  });
+                };
+                reader.readAsDataURL(blob);
+              });
+            }
+          } else {
+            alert('🔴 Live Stream ended. Video deleted.');
+            if (fullStreamRecorder) {
+              fullStreamRecorder.stop(function() {});
+              fullStreamRecorder = null;
+            }
+          }
+        }
+        window.fullStreamChunksList = [];
+        liveStreamSeconds = 0;
+        isEndingStream = false;
+      };
+
+      if (fullStreamRecorder && fullStreamRecorder.state !== 'inactive') {
+        fullStreamRecorder.onstop = function() {
+          finishStreamCleanup();
+        };
+        try {
+          fullStreamRecorder.requestData();
+          fullStreamRecorder.stop();
+        } catch (e) {
+          finishStreamCleanup();
+        }
+      } else {
+        finishStreamCleanup();
+      }
+    };
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden && isManagerLive) {
+        endManagerLiveStream();
+      }
+    });
+    window.addEventListener('pagehide', function() {
+      if (isManagerLive) {
+        endManagerLiveStream();
+      }
+    });
+
+    function startManagerLivePolling() {
+      if (livePollTimer) clearInterval(livePollTimer);
+      livePollTimer = setInterval(function() {
+        if (!isManagerLive) return;
+
+        var canvas = document.getElementById('liveCanvas');
+        if (canvas) {
+          var video = document.getElementById('managerLivePreview');
+          if (video && video.videoWidth > 0) {
+            canvas.width = 960;
+            canvas.height = 540;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, 960, 540);
+            var frameData = canvas.toDataURL('image/jpeg', 0.88);
+            fetch(DB_BASE + '/liveStream/videoFrame.json', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ frame: frameData, ts: Date.now() })
+            }).catch(function() {});
+          }
+        }
+
+        fetch(DB_BASE + '/liveStream.json?t=' + Date.now(), { cache: 'no-store' })
+          .then(function(r) { return r.ok ? r.json() : null; })
+          .then(function(data) {
+            if (!data) return;
+            var comments = data.comments ? Object.values(data.comments) : [];
+            var viewers = data.viewers ? Object.keys(data.viewers).length : 0;
+            var countEl = document.getElementById('liveViewerCount');
+            if (countEl) countEl.textContent = '👁️ ' + viewers + ' Viewers';
+
+            var chatBox = document.getElementById('managerLiveChatBox');
+            if (chatBox) {
+              if (comments.length === 0) {
+                chatBox.innerHTML = '<div style="font-size:12px;color:#888;">Stream is live! Customers will join &amp; chat.</div>';
+              } else {
+                var html = '';
+                comments.forEach(function(c) {
+                  html += '<div style="font-size:12px;margin-bottom:4px;"><strong style="color:var(--gold-bright);">' + (c.author || 'Viewer') + ':</strong> <span style="color:#FFF;">' + c.text + '</span></div>';
+                });
+                chatBox.innerHTML = html;
+                chatBox.scrollTop = chatBox.scrollHeight;
+              }
+            }
+
+            var overlay = document.getElementById('liveHeartsOverlay');
+            if (data.reactions && overlay) {
+              Object.keys(data.reactions).forEach(function(rk) {
+                if (!knownReactionKeys[rk]) {
+                  knownReactionKeys[rk] = true;
+                  spawnFloatingHeart(overlay, data.reactions[rk].emoji || '❤️');
+                }
+              });
+            }
+          }).catch(function() {});
+      }, 1500);
+    }
+
+    function spawnFloatingHeart(container, emoji) {
+      if (!container) return;
+      var el = document.createElement('div');
+      el.textContent = emoji;
+      el.style.cssText = 'animation: floatUp 2s ease-out forwards; font-size:26px;';
+      container.appendChild(el);
+      setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 2000);
+    }
+
+    function sendManagerLiveChat() {
+      var input = document.getElementById('managerLiveMsgInput');
+      if (!input) return;
+      var text = input.value.trim();
+      if (!text) return;
+      fetch(DB_BASE + '/liveStream/comments.json', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ author: '👑 Lady T (Host)', text: text, ts: Date.now() })
+      }).then(function() { input.value = ''; });
+    }
+
+    function syncAllData(btnEl) {
+      var icon = document.getElementById('syncIconBtn');
+      var isManual = !!btnEl;
+      var prevCount = knownOrderIds ? knownOrderIds.length : 0;
+
+      if (isManual && icon) {
+        icon.classList.add('spin-animation');
+      }
+
+      Promise.all([
+        fetch(DB_BASE + '/orders.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
+        fetch(DB_BASE + '/reviews.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
+        fetch(DB_BASE + '/messages.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; })
+      ]).then(function(results) {
+        if (results[0]) { ordersCache = results[0]; renderOrdersFromCache(); }
+        if (results[1]) { reviewsCache = results[1]; renderReviews(); }
+        if (results[2]) { messagesCache = results[2]; renderMessages(); }
+
+        var newCount = ordersCache ? Object.keys(ordersCache).length : 0;
+        var diff = newCount - prevCount;
+
+        if (isManual) {
+          setTimeout(function() {
+            if (icon) icon.classList.remove('spin-animation');
+            if (diff > 0) {
+              triggerAlert('🔔 ' + diff + ' New Order' + (diff > 1 ? 's' : '') + ' Synced!');
+            } else {
+              triggerAlert('✅ Sync Complete — No New Orders.');
+            }
+          }, 800);
+        }
+      }).catch(function() {
+        if (isManual && icon) {
+          setTimeout(function() { icon.classList.remove('spin-animation'); }, 800);
+        }
+      });
+    }
+
+    var currentRole = localStorage.getItem('ladyts_manager_role') || 'owner';
+    var ownerPin = localStorage.getItem('ladyts_owner_pin') || '1234';
+
+    function applyRolePermissions() {
+      var tabAds = document.getElementById('tabAdvertsBtn');
+      var tabLive = document.getElementById('tabGoLiveBtn');
+      var menuEditItem = document.getElementById('menuSettingsMenuItem');
+      var roleBadge = document.getElementById('roleHeaderBadge');
+      var roleMenuText = document.getElementById('roleMenuText');
+
+      if (currentRole === 'staff') {
+        if (tabAds) tabAds.style.display = 'none';
+        if (tabLive) tabLive.style.display = 'none';
+        if (menuEditItem) menuEditItem.style.display = 'none';
+        if (roleBadge) {
+          roleBadge.textContent = '🧑‍🍳 Staff Mode (Orders Only)';
+          roleBadge.style.background = 'rgba(255,255,255,0.1)';
+        }
+        if (roleMenuText) roleMenuText.textContent = 'Staff Mode';
+      } else {
+        if (tabAds) tabAds.style.display = 'inline-flex';
+        if (tabLive) tabLive.style.display = 'inline-flex';
+        if (menuEditItem) menuEditItem.style.display = 'block';
+        if (roleBadge) {
+          roleBadge.textContent = '👑 Owner Mode';
+          roleBadge.style.background = 'rgba(212,175,55,0.2)';
+        }
+        if (roleMenuText) roleMenuText.textContent = 'Owner Mode';
+      }
+    }
+
+    window.openRoleSwitchModal = function() {
+      var modal = document.getElementById('roleModal');
+      var pinBox = document.getElementById('pinBox');
+      if (pinBox) pinBox.style.display = 'none';
+      if (modal) modal.style.display = 'flex';
+    };
+
+    window.closeRoleModal = function() {
+      var modal = document.getElementById('roleModal');
+      if (modal) modal.style.display = 'none';
+    };
+
+    window.switchToStaffMode = function() {
+      currentRole = 'staff';
+      localStorage.setItem('ladyts_manager_role', 'staff');
+      applyRolePermissions();
+      closeRoleModal();
+      alert('🧑‍🍳 Switched to Staff Mode (Orders Only).');
+    };
+
+    window.showOwnerPinInput = function() {
+      var pinBox = document.getElementById('pinBox');
+      if (pinBox) pinBox.style.display = 'block';
+      var input = document.getElementById('ownerPinInput');
+      if (input) { input.value = ''; input.focus(); }
+    };
+
+    window.verifyOwnerPinAndSwitch = function() {
+      var input = document.getElementById('ownerPinInput');
+      var pinVal = input ? input.value.trim() : '';
+      if (pinVal === ownerPin || pinVal === '1234') {
+        currentRole = 'owner';
+        localStorage.setItem('ladyts_manager_role', 'owner');
+        applyRolePermissions();
+        closeRoleModal();
+        alert('👑 Owner Mode Unlocked! Full admin access granted.');
+      } else {
+        alert('❌ Incorrect Owner PIN. (Default PIN is 1234)');
+      }
+    };
+
+    applyRolePermissions();
+
+    var currentHistoryFilter = 'today';
+
+    window.setHistoryFilter = function(filterType, btn) {
+      currentHistoryFilter = filterType;
+      var bToday = document.getElementById('btnHistToday');
+      var bWeek = document.getElementById('btnHistWeek');
+      var bAll = document.getElementById('btnHistAll');
+      if (bToday) bToday.className = 'btn-sm ' + (filterType === 'today' ? 'btn-gold' : 'btn-outline-gold');
+      if (bWeek) bWeek.className = 'btn-sm ' + (filterType === 'week' ? 'btn-gold' : 'btn-outline-gold');
+      if (bAll) bAll.className = 'btn-sm ' + (filterType === 'all' ? 'btn-gold' : 'btn-outline-gold');
+      openManagerOrderHistory();
+    };
+
+    window.openManagerOrderHistory = function() {
+      var list = document.getElementById('managerHistoryList');
+      var modal = document.getElementById('managerHistoryModal');
+      if (list) list.innerHTML = 'Loading order history...';
+      if (modal) modal.style.display = 'flex';
+
+      var saved = localStorage.getItem(LOCAL_ORDERS_KEY);
+      var cachedOrders = saved ? JSON.parse(saved) : (ordersCache || {});
+
+      fetch(DB_BASE + '/orders.json?t=' + Date.now())
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(cloudData) {
+          var allOrdersData = Object.assign({}, cachedOrders, cloudData || {});
+          renderHistoryList(allOrdersData);
+        }).catch(function() {
+          renderHistoryList(cachedOrders);
+        });
+    };
+
+    function renderHistoryList(data) {
+      var list = document.getElementById('managerHistoryList');
+      if (!list) return;
+      var orders = [];
+      if (data && typeof data === 'object') {
+        Object.keys(data).forEach(function(k) {
+          var o = data[k];
+          if (!o) return;
+          o.id = k;
+          var d = o.date || '';
+          var matches = false;
+          if (currentHistoryFilter === 'all') {
+            matches = true;
+          } else if (currentHistoryFilter === 'week') {
+            matches = isDateThisWeek(d);
+          } else {
+            matches = isDateToday(d);
+          }
+          if (matches) orders.push(o);
+        });
+      }
+
+      if (orders.length === 0) {
+        list.innerHTML = '<div style="color:#B8B8B8;text-align:center;font-size:13px;padding:16px;">No orders found for ' + currentHistoryFilter + '.</div>';
+        return;
+      }
+
+      var html = '';
+      orders.slice().reverse().forEach(function(o, idx) {
+        var safeId = (o.id || '').replace(/'/g, "\\'");
+        var orderNo = o.orderNumber || ('#00' + idx);
+        var status = (o.status || 'NEW').toUpperCase();
+        html += '<div style="background:#151515;border:1px solid #2A2A2A;border-radius:10px;padding:10px;font-size:13px;margin-bottom:6px;">' +
+          '<div style="display:flex;justify-content:space-between;color:var(--gold-bright);font-weight:700;"><span>Order ' + orderNo + ' (' + status + ')</span><span>' + (o.total || 'R0.00') + '</span></div>' +
+          '<div style="color:#FFF;font-size:12px;margin:3px 0;">Customer: ' + (o.customer || 'Walk-in') + ' (' + (o.phone || 'No phone') + ')</div>' +
+          '<div style="color:#B8B8B8;font-size:12px;margin:2px 0;">Items: ' + (o.items || '') + '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">' +
+            '<span style="font-size:11px;color:#888;">Date: ' + (o.date || 'Today') + ' ' + (o.time || '') + '</span>' +
+            '<button class="btn-sm btn-danger" style="padding:3px 8px;font-size:11px;" onclick="deleteHistoryOrder(\'' + safeId + '\')">🗑️ Delete</button>' +
+          '</div>' +
+        '</div>';
+      });
+      list.innerHTML = html;
+    }
+
+    window.deleteHistoryOrder = function(id) {
+      if (!confirm('Delete this order from history?')) return;
+
+      if (ordersCache && ordersCache[id]) {
+        delete ordersCache[id];
+        localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(ordersCache));
+      }
+      var localSaved = localStorage.getItem('ladyts_local_orders_v1');
+      if (localSaved) {
+        try {
+          var parsed = JSON.parse(localSaved);
+          if (parsed && parsed[id]) {
+            delete parsed[id];
+            localStorage.setItem('ladyts_local_orders_v1', JSON.stringify(parsed));
+          }
+        } catch (e) {}
+      }
+
+      openManagerOrderHistory();
+      renderOrdersFromCache();
+
+      if (id && !id.startsWith('sample_')) {
+        fetch(DB_BASE + '/orders/' + id + '.json', { method: 'DELETE' }).catch(function() {});
+      }
+    };
+
+    window.clearAllOrderHistory = function() {
+      if (!confirm('⚠️ Are you sure you want to CLEAR ALL ORDER HISTORY? This cannot be undone.')) return;
+
+      ordersCache = {};
+      localStorage.removeItem(LOCAL_ORDERS_KEY);
+      localStorage.removeItem('ladyts_local_orders_v1');
+
+      openManagerOrderHistory();
+      renderOrdersFromCache();
+      alert('🗑️ Entire order history log cleared!');
+
+      fetch(DB_BASE + '/orders.json', { method: 'DELETE' }).catch(function() {});
+    };
+
+    function exitManager() {
+      if (window.AndroidApp && window.AndroidApp.exitManager) window.AndroidApp.exitManager();
+      else window.location.href = 'index.html';
+    }
+
+    syncAllData();
+    document.addEventListener('click', function firstTapUnlock() {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+      document.removeEventListener('click', firstTapUnlock);
+    });
+    setInterval(function() { loadOrders(); loadReviews(); loadMessages(); loadStoreStatus(); }, 6000);
+  </script>
+
+  <!-- Store Hours & Schedule Settings Modal -->
+  <div id="storeHoursModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.88); z-index:10030; justify-content:center; align-items:center; padding:16px;">
+    <div class="modal-card" style="max-width:420px;width:100%;background:#1C1C1C;padding:24px;border-radius:18px;border:2.5px solid var(--gold);box-shadow:0 16px 48px rgba(0,0,0,0.9);">
+      <h3 style="color:var(--gold-bright);font-size:20px;font-weight:900;margin-bottom:12px;text-align:center;">⏰ Set Operating &amp; Closing Times</h3>
+      <p style="font-size:13px;color:#B8B8B8;margin-bottom:14px;text-align:center;">Configure store opening and closing times, and the "Closing Soon" notification window.</p>
+
+      <label style="font-size:12px;color:var(--gold);display:block;margin-bottom:4px;font-weight:700;">Opening Time:</label>
+      <input type="time" id="managerOpenTime" value="08:00" style="width:100%;padding:10px;background:#0D0D0D;color:#FFF;border:1.5px solid var(--gold);border-radius:8px;margin-bottom:10px;font-size:15px;" />
+
+      <label style="font-size:12px;color:var(--gold);display:block;margin-bottom:4px;font-weight:700;">Closing Time:</label>
+      <input type="time" id="managerCloseTime" value="20:00" style="width:100%;padding:10px;background:#0D0D0D;color:#FFF;border:1.5px solid var(--gold);border-radius:8px;margin-bottom:10px;font-size:15px;" />
+
+      <label style="font-size:12px;color:var(--gold);display:block;margin-bottom:4px;font-weight:700;">Show "Closing Soon" Warning (Minutes before closing):</label>
+      <input type="number" id="managerClosingSoonMins" value="30" min="5" max="120" style="width:100%;padding:10px;background:#0D0D0D;color:#FFF;border:1.5px solid var(--gold);border-radius:8px;margin-bottom:14px;font-size:15px;" />
+
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:16px;">
+        <input type="checkbox" id="autoScheduleToggle" style="accent-color:var(--gold);width:18px;height:18px;" />
+        <label for="autoScheduleToggle" style="font-size:13px;color:#FFF;cursor:pointer;font-weight:700;">Enable Automatic Schedule (Open/Close by Time)</label>
+      </div>
+
+      <div style="display:flex;gap:8px;">
+        <button class="btn-sm btn-gold" style="flex:1;padding:12px;font-weight:900;" onclick="saveStoreHoursSettings()">💾 Save &amp; Sync</button>
+        <button class="btn-sm btn-outline-gold" style="flex:1;padding:12px;" onclick="closeStoreHoursModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manager Order History Modal -->
+  <div id="managerHistoryModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.88); z-index:10020; justify-content:center; align-items:center; padding:16px;">
+    <div class="modal-card" style="max-width:540px;width:100%;background:#1C1C1C;padding:20px;border-radius:16px;border:2px solid var(--gold);display:flex;flex-direction:column;max-height:90vh;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="color:var(--gold-bright);font-size:16px;">📜 Order History Log</strong>
+        <button class="btn-sm btn-danger" onclick="clearAllOrderHistory()">🗑️ Clear All</button>
+      </div>
+
+      <!-- History Filter Tabs -->
+      <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+        <button type="button" id="btnHistToday" class="btn-sm btn-gold" onclick="setHistoryFilter('today', this)">📅 Today's Orders</button>
+        <button type="button" id="btnHistWeek" class="btn-sm btn-outline-gold" onclick="setHistoryFilter('week', this)">🗓️ Weekly (7 Days)</button>
+        <button type="button" id="btnHistAll" class="btn-sm btn-outline-gold" onclick="setHistoryFilter('all', this)">📋 All-Time Orders</button>
+      </div>
+
+      <div id="managerHistoryList" style="max-height:360px;overflow-y:auto;margin:6px 0 12px;display:flex;flex-direction:column;gap:8px;flex:1;">Loading order history...</div>
+
+      <button class="btn-sm btn-gold" style="width:100%;padding:10px;font-weight:800;" onclick="document.getElementById('managerHistoryModal').style.display='none'">Close</button>
+    </div>
+  </div>
+
+  <!-- Sync Timer Modal -->
+  <div id="syncTimerModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:10000; justify-content:center; align-items:center; padding:16px;">
+    <div class="modal-card" style="max-width:380px;background:#1C1C1C;padding:20px;border-radius:16px;border:2px solid var(--gold);">
+      <h3 style="color:var(--gold-bright);margin-bottom:6px;">⏱️ Settings for Sync Timer</h3>
+      <p style="font-size:12px;color:#B8B8B8;margin-bottom:12px;">Configure how often the manager dashboard auto-syncs orders and messages.</p>
+      <label style="font-size:12px;color:var(--gold);margin-top:8px;display:block;">Sync Interval:</label>
+      <select id="syncIntervalSelect" onchange="updateSyncInterval(this.value)" style="width:100%;padding:10px;background:#0D0D0D;color:#FFF;border:1.5px solid var(--gold);border-radius:8px;margin-bottom:14px;">
+        <option value="3000">3 Seconds (Instant Live)</option>
+        <option value="5000" selected>5 Seconds (Recommended)</option>
+        <option value="10000">10 Seconds</option>
+        <option value="30000">30 Seconds</option>
+      </select>
+      <button class="btn-sm btn-gold" style="width:100%;padding:10px;" onclick="closeSyncTimerModal()">Save &amp; Close</button>
+    </div>
+  </div>
+
+  <!-- Manager GO LIVE Broadcast Studio Modal -->
+  <div id="managerLiveModal" onclick="handleStudioScreenTap()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.96); z-index:10020; justify-content:center; align-items:center; padding:12px;">
+    <div id="liveStudioCard" class="modal-card" style="max-width:540px;width:100%;max-height:94vh;overflow-y:auto;background:#1C1C1C;padding:16px;border-radius:16px;border:2px solid var(--gold);display:flex;flex-direction:column;">
+
+      <!-- Studio Header Controls -->
+      <div id="liveHeaderControls" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;transition:opacity 0.4s ease;">
+        <strong id="liveStudioHeaderTitle" style="color:#FF4D4D;font-size:15px;">📷 STUDIO SETUP</strong>
+        <div style="display:flex;gap:6px;">
+          <button id="btnStartLiveNow" class="btn-sm btn-gold" style="font-weight:900;background:#B30000;color:#FFF;" onclick="startBroadcastingNow()">🔴 GO LIVE NOW</button>
+          <button id="btnStopLiveHeader" class="btn-sm btn-danger" style="font-weight:900;display:none;" onclick="endManagerLiveStream()">🔴 STOP LIVE</button>
+          <button class="btn-sm btn-outline-gold" style="color:#FFF;border-color:#666;" onclick="toggleFullScreenLive()">📺 Full Screen</button>
+          <button class="btn-sm btn-outline-gold" style="color:#FFF;border-color:#666;" onclick="endManagerLiveStream()">✖ Exit</button>
+        </div>
+      </div>
+
+      <!-- Viewfinder Video Container -->
+      <div id="liveViewfinderBox" ondblclick="toggleFullScreenLive()" title="Double tap for Full Screen" style="position:relative;width:100%;height:240px;background:#000;border-radius:14px;overflow:hidden;border:2px solid #FF3B3B;margin-bottom:10px;flex-shrink:0;cursor:pointer;">
+        <video id="managerLivePreview" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
+        <canvas id="liveCanvas" style="display:none;"></canvas>
+
+        <!-- Viewfinder Studio Action Bar -->
+        <div id="liveViewfinderActions" style="position:absolute;bottom:10px;left:10px;display:flex;gap:8px;z-index:14;transition:opacity 0.4s ease;">
+          <button type="button" id="btnToggleRec" class="btn-sm btn-gold" style="font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,0.6);" onclick="toggleLiveManualRecord()">🔴 REC</button>
+          <button type="button" class="btn-sm btn-outline-gold" style="background:rgba(0,0,0,0.7);color:#FFF;border-color:#FFF;" onclick="shareLiveStreamLink()" title="Share Live Stream">📤</button>
+          <button type="button" id="btnStopLiveAction" class="btn-sm btn-danger" style="font-weight:900;display:none;" onclick="endManagerLiveStream()">🔴 STOP LIVE</button>
+        </div>
+
+        <div id="liveHeartsOverlay" style="position:absolute;bottom:10px;right:10px;font-size:28px;pointer-events:none;display:flex;flex-direction:column;gap:6px;align-items:center;z-index:15;"></div>
+
+        <div id="liveTopBadgeRow" style="position:absolute;top:10px;left:10px;background:rgba(255,0,0,0.85);color:#FFF;padding:4px 10px;border-radius:999px;font-weight:900;font-size:12px;display:flex;align-items:center;gap:6px;z-index:14;transition:opacity 0.4s ease;">
+          <span id="liveStatusBadgeText">📷 Preview</span>
+          <span id="liveStreamTimecode" style="display:none;color:#FFD700;font-weight:900;">🔴 LIVE 00:00</span>
+          <span id="liveViewerCount" style="display:none;">👁️ 0 Viewers</span>
+          <span id="recStatusBadge" style="display:none;color:#FFD700;margin-left:6px;">● REC</span>
+        </div>
+      </div>
+
+      <!-- Real-Time TikTok Live Chat & Reactions -->
+      <div id="liveChatTitleLabel" style="font-size:12px;color:var(--gold);font-weight:700;margin-bottom:4px;transition:opacity 0.4s ease;">💬 Real-Time TikTok Live Chat &amp; Reactions:</div>
+      <div id="managerLiveChatBox" style="height:90px;overflow-y:auto;background:#0D0D0D;padding:8px;border-radius:10px;border:1px solid #333;margin-bottom:8px;flex-shrink:0;">
+        <div style="font-size:12px;color:#888;">Live interactions will appear here when you go live!</div>
+      </div>
+
+      <!-- Chat Input Row -->
+      <div id="liveChatInputRow" style="display:flex;gap:6px;transition:opacity 0.4s ease;">
+        <input type="text" id="managerLiveMsgInput" placeholder="Say something to live viewers..." style="flex:1;padding:8px 12px;background:#000;border:1px solid var(--gold);color:#FFF;border-radius:8px;font-size:13px;" onkeydown="if(event.key==='Enter') sendManagerLiveChat();" />
+        <button class="btn-sm btn-gold" style="padding:8px 14px;" onclick="sendManagerLiveChat()">Send</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Role Switcher Modal -->
+  <div id="roleModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.88); z-index:10020; justify-content:center; align-items:center; padding:16px;">
+    <div class="modal-card" style="max-width:400px;width:100%;background:#1C1C1C;padding:20px;border-radius:16px;border:2px solid var(--gold);">
+      <h3 style="color:var(--gold-bright);margin-bottom:6px;">👤 Manager &amp; Staff Access Role</h3>
+      <p style="font-size:12px;color:#B8B8B8;margin-bottom:12px;">Staff mode only shows orders. Owner mode unlocks Go Live, Video Adverts, and Menu Edits.</p>
+
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+        <button type="button" id="btnSwitchStaff" class="btn-sm btn-outline-gold" style="padding:10px;font-size:13px;text-align:left;" onclick="switchToStaffMode()">🧑‍🍳 Staff Mode (Orders Only)</button>
+        <button type="button" id="btnSwitchOwner" class="btn-sm btn-gold" style="padding:10px;font-size:13px;text-align:left;" onclick="showOwnerPinInput()">👑 Owner Mode (Full Admin Access)</button>
+      </div>
+
+      <div id="pinBox" style="display:none;background:#111;border:1px solid var(--gold);border-radius:10px;padding:12px;margin-bottom:12px;">
+        <label style="font-size:12px;color:var(--gold);font-weight:700;display:block;margin-bottom:4px;">Enter Owner PIN *</label>
+        <input type="password" id="ownerPinInput" placeholder="Default PIN: 1234" style="width:100%;padding:9px;background:#000;color:#FFF;border:1px solid #444;border-radius:8px;font-size:14px;margin-bottom:8px;" />
+        <button type="button" class="btn-sm btn-gold" style="width:100%;" onclick="verifyOwnerPinAndSwitch()">Unlock Owner Mode</button>
+      </div>
+
+      <button type="button" class="btn-sm btn-outline-gold" style="width:100%;padding:9px;" onclick="closeRoleModal()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Floating Bottom-Left Back Button -->
+  <button id="floatingBackBtn" class="btn-back-floating-bottom-left" title="Return to Previous" onclick="handleManagerFloatingBack()" style="display:none;">↩</button>
+</body>
+</html>

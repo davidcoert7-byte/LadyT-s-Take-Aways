@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#121212</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="gold">#D4AF37</color>
+    <color name="gold_light">#FFD700</color>
+    <color name="gold_dark">#997A15</color>
+    <color name="cart_fab_bg">#121212</color>
+</resources>
