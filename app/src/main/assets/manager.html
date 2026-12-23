@@ -1358,17 +1358,7 @@
     }
 
     function fetchCloudUrl(url, callback) {
-      if (window.AndroidApp && window.AndroidApp.fetchCloudData) {
-        try {
-          var resStr = window.AndroidApp.fetchCloudData(url);
-          if (resStr) {
-            callback(null, JSON.parse(resStr));
-            return;
-          }
-        } catch (e) {}
-      }
-
-      fetch(url)
+      fetch(url, { cache: 'no-store' })
         .then(function(res) {
           if (!res.ok) throw new Error('HTTP ' + res.status);
           return res.json();
