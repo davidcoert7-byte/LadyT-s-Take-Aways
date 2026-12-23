@@ -1748,7 +1748,14 @@
           var soonMins = settings.closingSoonMins ? Number(settings.closingSoonMins) : 30;
 
           var now = new Date();
-          var currentMins = now.getHours() * 60 + now.getMinutes();
+          var options = { timeZone: 'Africa/Johannesburg', hour12: false, hour: 'numeric', minute: 'numeric' };
+          var parts = new Intl.DateTimeFormat('en-US', options).formatToParts(now);
+          var currentHour = 0, currentMinute = 0;
+          parts.forEach(function(p) {
+            if (p.type === 'hour') currentHour = parseInt(p.value, 10);
+            if (p.type === 'minute') currentMinute = parseInt(p.value, 10);
+          });
+          var currentMins = currentHour * 60 + currentMinute;
           var openParts = openT.split(':');
           var closeParts = closeT.split(':');
           var openMins = parseInt(openParts[0] || '8', 10) * 60 + parseInt(openParts[1] || '0', 10);
