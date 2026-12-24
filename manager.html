@@ -663,15 +663,18 @@
     <!-- Menu & Pictures (Fully Customisable) -->
     <div id="menuPanel" class="panel">
       <div class="toolbar" style="flex-wrap:wrap;gap:8px;">
-        <h2>🍔 Customise Menu, Prices, Pictures &amp; Order</h2>
+        <h2>🍔 Customer Menu &amp; Management</h2>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn-sm btn-outline-gold" onclick="switchTab('ordersPanel', document.querySelectorAll('.tab-btn')[0])">↩ Back to Dashboard</button>
-          <button id="btnRestoreDefault" class="btn-sm btn-outline-gold" onclick="resetToDefaultMenu()">🔄 Restore Default 21 Items</button>
-          <button class="btn-sm btn-gold" onclick="saveFullMenuToCloud(true)">💾 Save &amp; Sync Menu</button>
+          <button class="btn-sm btn-outline-gold" onclick="switchTab('ordersPanel', document.querySelectorAll('.tab-btn')[0])">↩ Dashboard</button>
+          <button id="btnViewMenu" class="btn-sm btn-gold" style="font-weight:900;" onclick="window.switchMenuMode('view')">👁️ View Menu Items</button>
+          <button id="btnEditMenu" class="btn-sm btn-outline-gold" style="font-weight:900;" onclick="window.switchMenuMode('edit')">✏️ Edit Options</button>
+          <button id="btnRestoreDefault" class="btn-sm btn-outline-gold" style="display:none;" onclick="resetToDefaultMenu()">🔄 Restore Default 21 Items</button>
+          <button class="btn-sm btn-gold" style="display:none;" id="btnSaveMenuCloud" onclick="saveFullMenuToCloud(true)">💾 Save &amp; Sync Menu</button>
         </div>
       </div>
 
-      <div class="add-box">
+      <!-- Edit Mode Add Box -->
+      <div class="add-box" id="menuEditBox" style="display:none;">
         <input type="text" id="newItemName" placeholder="New item name *" />
         <input type="number" id="newItemPrice" step="0.50" placeholder="Price (R) *" />
         <select id="newItemCat">
@@ -681,7 +684,18 @@
         <button class="btn-sm btn-gold" onclick="addNewMenuItem()">➕ Add Item</button>
       </div>
 
-      <div id="picturesGrid" class="pic-grid"></div>
+      <!-- Customer Menu Identical View Mode -->
+      <div id="customerMenuIdenticalView" style="display:block;">
+        <div style="margin-bottom:14px; background:#151515; border:1px solid #2E2818; border-radius:14px; padding:16px;">
+          <h3 style="color:var(--gold-bright); font-size:16px; font-weight:900; margin-bottom:12px;">🍔 Food Menu Items</h3>
+          <div id="managerFoodGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:12px; margin-bottom:20px;"></div>
+
+          <h3 style="color:var(--gold-bright); font-size:16px; font-weight:900; margin-bottom:12px;">🥤 Drinks &amp; Beverages</h3>
+          <div id="managerDrinksGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:12px;"></div>
+        </div>
+      </div>
+
+      <div id="picturesGrid" class="pic-grid" style="display:none;"></div>
     </div>
   </div>
 
@@ -1351,10 +1365,95 @@
       saveFullMenuToCloud(false);
     }
 
+    function getSafeMenuItems() {
+      var safeItems = [];
+      if (Array.isArray(menuItems) && menuItems.length > 0) {
+        safeItems = menuItems;
+      } else if (menuItems && typeof menuItems === 'object') {
+        safeItems = Object.keys(menuItems).map(function(k) { return menuItems[k]; }).filter(Boolean);
+      }
+      if (!safeItems || safeItems.length === 0) {
+        safeItems = DEFAULT_MENU.slice();
+      }
+      return safeItems;
+    }
+
+    window.switchMenuMode = function(mode) {
+      try {
+        var viewDiv = document.getElementById('customerMenuIdenticalView');
+        var editGrid = document.getElementById('picturesGrid');
+        var editBox = document.getElementById('menuEditBox');
+        var btnView = document.getElementById('btnViewMenu');
+        var btnEdit = document.getElementById('btnEditMenu');
+        var btnRestore = document.getElementById('btnRestoreDefault');
+        var btnSave = document.getElementById('btnSaveMenuCloud');
+
+        if (mode === 'view') {
+          if (viewDiv) viewDiv.style.display = 'block';
+          if (editGrid) editGrid.style.display = 'none';
+          if (editBox) editBox.style.display = 'none';
+          if (btnRestore) btnRestore.style.display = 'none';
+          if (btnSave) btnSave.style.display = 'none';
+          if (btnView) { btnView.className = 'btn-sm btn-gold'; }
+          if (btnEdit) { btnEdit.className = 'btn-sm btn-outline-gold'; }
+          window.renderIdenticalCustomerMenu();
+        } else {
+          if (viewDiv) viewDiv.style.display = 'none';
+          if (editGrid) editGrid.style.display = 'grid';
+          if (editBox) editBox.style.display = 'flex';
+          if (btnRestore) btnRestore.style.display = 'inline-block';
+          if (btnSave) btnSave.style.display = 'inline-block';
+          if (btnView) { btnView.className = 'btn-sm btn-outline-gold'; }
+          if (btnEdit) { btnEdit.className = 'btn-sm btn-gold'; }
+          renderPicturesGrid();
+        }
+      } catch (e) {}
+    };
+
+    window.renderIdenticalCustomerMenu = function() {
+      try {
+        var foodGrid = document.getElementById('managerFoodGrid');
+        var drinksGrid = document.getElementById('managerDrinksGrid');
+        if (!foodGrid || !drinksGrid) return;
+
+        var foodHtml = '';
+        var drinksHtml = '';
+
+        var safeItems = getSafeMenuItems();
+        safeItems.forEach(function(item) {
+          if (!item || !item.name) return;
+          var cat = (item.category || 'Food').toLowerCase();
+          var url = item.imageUrl || menuImages[item.name] || '';
+          var imgHtml = url ? '<div style="width:100%; height:120px; background-image:url(\'' + url.replace(/'/g, "\\'") + '\'); background-size:cover; background-position:center; border-radius:8px 8px 0 0;"></div>' : '<div style="width:100%; height:80px; background:#111; display:flex; align-items:center; justify-content:center; color:#555; font-size:11px; border-radius:8px 8px 0 0;">No Photo</div>';
+
+          var card = '<div style="background:#1C1C1C; border:1px solid #332B14; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 4px 16px rgba(0,0,0,0.4);">' +
+            imgHtml +
+            '<div style="padding:12px; display:flex; flex-direction:column; gap:6px; flex:1;">' +
+              '<div style="font-size:15px; font-weight:800; color:#FFF;">' + item.name + '</div>' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto;">' +
+                '<span style="font-size:15px; color:var(--gold-bright); font-weight:900;">R ' + Number(item.price || 0).toFixed(2) + '</span>' +
+                '<span style="font-size:10px; padding:3px 8px; border-radius:999px; background:#2A2412; color:var(--gold); border:1px solid var(--gold); font-weight:700;">' + (item.category || 'Food') + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+          if (cat.indexOf('drink') !== -1) {
+            drinksHtml += card;
+          } else {
+            foodHtml += card;
+          }
+        });
+
+        foodGrid.innerHTML = foodHtml || '<div style="color:#888; font-size:13px;">No food items.</div>';
+        drinksGrid.innerHTML = drinksHtml || '<div style="color:#888; font-size:13px;">No drinks items.</div>';
+      } catch (e) {}
+    };
+
     function renderPicturesGrid() {
       var grid = document.getElementById('picturesGrid');
       if (!grid) return;
-      grid.innerHTML = menuItems.map(function(item, idx) {
+      var safeItems = getSafeMenuItems();
+      grid.innerHTML = safeItems.map(function(item, idx) {
         var url = item.imageUrl || menuImages[item.name] || '';
         var bgStyle = url ? "background-image: url('" + url.replace(/'/g, "\\'") + "');" : '';
         var previewText = url ? '' : 'No picture (hidden on customer menu)';

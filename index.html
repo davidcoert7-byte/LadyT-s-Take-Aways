@@ -4,6 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>👑 Lady T House Takeaways | Order Online</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <script>
+    try {
+      var href = window.location.href || '';
+      if (href.indexOf('android_asset') !== -1 || window.location.protocol === 'file:' || window.location.protocol === 'content:' || window.AndroidApp !== undefined || navigator.userAgent.indexOf('wv') !== -1) {
+        var style = document.createElement('style');
+        style.innerHTML = '#downloadApkBtn, #webHeroApkBanner { display: none !important; }';
+        if (document.head) document.head.appendChild(style);
+        else document.addEventListener('DOMContentLoaded', function() { document.head.appendChild(style); });
+      }
+    } catch (e) {}
+  </script>
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(function(registrations) {
@@ -672,6 +686,7 @@
         </div>
 
         <div style="display:flex; flex-direction:column; gap:4px;">
+          <button class="btn-sm btn-gold" style="width:100%; text-align:left; font-weight:800; margin-bottom:4px;" onclick="window.location.href='manager.html'; closeDotsMenu();">👑 Open Manager Dashboard</button>
           <button class="btn-sm btn-outline-gold" style="width:100%; text-align:left;" onclick="openProfileModal(true); closeDotsMenu();">👤 Profile Edit</button>
           <button class="btn-sm btn-outline-gold" style="width:100%; text-align:left;" onclick="openCustomerOrderHistory(); closeDotsMenu();">📜 Order History Log</button>
           <button class="btn-sm btn-outline-gold" style="width:100%; text-align:left;" onclick="openCustomerChat(); closeDotsMenu();">💬 Live In-App Chat</button>
@@ -802,7 +817,6 @@
       </div>
 
       <div class="contact-buttons">
-        <a href="LadyTs-TakeAways.apk" download class="btn btn-gold" style="text-decoration:none;">📱 Download Android App (.APK)</a>
         <a href="https://www.google.com/maps/place/Lady+T's+Take-aways/@-34.0145161,18.7249805,17z/data=!4m16!1m7!3m6!1s0x1dcc4d97f32cc863:0xf67bf304f119c402!2sLady+T's+Take-aways!8m2!3d-34.0146185!4d18.7252782!16s%2Fg%2F11_045llkl!3m7!1s0x1dcc4d97f32cc863:0xf67bf304f119c402!8m2!3d-34.0146185!4d18.7252782!9m1!1b1!16s%2Fg%2F11_045llkl?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener" class="btn btn-outline">⭐ Read Customer Reviews</a>
         <button type="button" class="btn btn-outline" onclick="openLeaveReview()">✍️ Leave a Review</button>
         <a href="https://www.google.com/maps/place/Lady+T's+Take-aways/@-34.0145161,18.7249805,17z/data=!4m16!1m7!3m6!1s0x1dcc4d97f32cc863:0xf67bf304f119c402!2sLady+T's+Take-aways!8m2!3d-34.0146185!4d18.7252782!16s%2Fg%2F11_045llkl!3m7!1s0x1dcc4d97f32cc863:0xf67bf304f119c402!8m2!3d-34.0146185!4d18.7252782!9m1!1b1!16s%2Fg%2F11_045llkl?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener" class="btn btn-gold">Open in Google Maps</a>
@@ -2449,6 +2463,43 @@
         '<div class="slip-center"><div><b>Ready for collection!</b></div></div>';
       document.getElementById('custSlipModal').style.display = 'flex';
     }
+
+    function checkEnvironmentForApkDownload() {
+      try {
+        var href = window.location.href || '';
+        var isInsideAndroidApp = (href.indexOf('android_asset') !== -1) || (window.location.protocol === 'file:') || (window.location.protocol === 'content:') || (window.AndroidApp !== undefined) || (navigator.userAgent.indexOf('wv') !== -1);
+
+        if (!isInsideAndroidApp) {
+          var heroActions = document.querySelector('.hero-actions');
+          if (heroActions && !document.getElementById('webHeroApkBanner')) {
+            var banner = document.createElement('a');
+            banner.href = 'https://davidcoert7-byte.github.io/LadyT-s-Take-Aways/LadyTs-TakeAways.apk';
+            banner.download = 'LadyTs-TakeAways.apk';
+            banner.id = 'webHeroApkBanner';
+            banner.className = 'btn btn-gold span-2';
+            banner.style.cssText = 'text-decoration:none; background:linear-gradient(135deg, #D4AF37, #F4C430); color:#000; font-weight:900;';
+            banner.textContent = '📱 Get the Official Lady T Android App (.APK)';
+            heroActions.insertBefore(banner, heroActions.firstChild);
+          }
+
+          var contactButtons = document.querySelector('.contact-buttons');
+          if (contactButtons && !document.getElementById('downloadApkBtn')) {
+            var btn = document.createElement('a');
+            btn.href = 'https://davidcoert7-byte.github.io/LadyT-s-Take-Aways/LadyTs-TakeAways.apk';
+            btn.download = 'LadyTs-TakeAways.apk';
+            btn.id = 'downloadApkBtn';
+            btn.className = 'btn btn-gold';
+            btn.style.cssText = 'text-decoration:none;';
+            btn.textContent = '📱 Download Android App (.APK)';
+            contactButtons.insertBefore(btn, contactButtons.firstChild);
+          }
+        }
+      } catch (e) {}
+    }
+
+    checkEnvironmentForApkDownload();
+    document.addEventListener('DOMContentLoaded', checkEnvironmentForApkDownload);
+    setTimeout(checkEnvironmentForApkDownload, 300);
 
     renderMenuGrids();
     renderHeroPhoto();
