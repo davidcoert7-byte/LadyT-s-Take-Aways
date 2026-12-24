@@ -3122,9 +3122,32 @@
         var html = '';
         activeViewers.forEach(function(v, idx) {
           var name = v.name || 'Anonymous Viewer';
-          var phone = v.phone || 'No phone number';
+          var phone = v.phone || '';
           var photo = v.photo || '';
           var time = v.time || 'Watching Live';
+
+          if (typeof customersCache === 'object') {
+            Object.keys(customersCache).forEach(function(ck) {
+              var c = customersCache[ck];
+              if (c) {
+                if ((!phone || phone === 'No phone number') && c.name && name && c.name.toLowerCase() === name.toLowerCase()) {
+                  phone = c.phone || '';
+                }
+                if (!photo && c.name && name && c.name.toLowerCase() === name.toLowerCase()) {
+                  photo = c.photo || '';
+                }
+              }
+            });
+          }
+
+          if (!name || name === 'Anonymous Viewer') {
+            var custSaved = localStorage.getItem('ladyts_cust_name');
+            if (custSaved) name = custSaved;
+          }
+          if (!phone) {
+            var phoneSaved = localStorage.getItem('ladyts_cust_phone');
+            phone = phoneSaved || 'No phone number';
+          }
 
           var avatarHtml = photo ? '<img src="' + photo + '" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);" />' : '<div style="width:44px;height:44px;border-radius:50%;background:#222;color:var(--gold-bright);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;border:1.5px solid var(--gold);">' + name.charAt(0).toUpperCase() + '</div>';
 
