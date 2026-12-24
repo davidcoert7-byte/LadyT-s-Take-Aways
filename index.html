@@ -682,14 +682,12 @@
     </div>
   </nav>
 
-  <!-- Store Closed & Opening Soon Banner -->
-  <div id="storeClosedBanner" style="display:none; background:linear-gradient(135deg, #B30000, #E60000); border:2px solid #FFD700; border-radius:16px; margin:14px 16px; padding:16px; text-align:center; color:#FFF; box-shadow:0 8px 32px rgba(255,0,0,0.5);">
-    <div style="font-size:32px;margin-bottom:4px;" id="storeClosedIcon">🔴</div>
-    <strong style="font-size:16px;color:#FFD700;display:block;margin-bottom:4px;" id="storeClosedTitle">Sorry, We're Closed!</strong>
-    <p style="font-size:13px;color:#FFF;margin:0;" id="storeClosedSubText">We are not taking orders at the moment. Please check back when we are open for business.</p>
+  <!-- Big Prominent Customer Store Status Banner -->
+  <div id="customerStoreStatusBanner" style="display:block; margin:14px 16px; padding:16px 18px; border-radius:18px; text-align:center; font-weight:900; background:linear-gradient(135deg, rgba(37,211,102,0.18), rgba(0,0,0,0.85)); border:2.5px solid #25D366; box-shadow:0 8px 24px rgba(37,211,102,0.3);">
+    <div style="font-size:28px; margin-bottom:4px;" id="custBannerIcon">🟢</div>
+    <div style="font-size:18px; color:#5CE68A; font-weight:900; letter-spacing:0.5px; text-transform:uppercase;" id="custBannerTitle">STORE IS OPEN FOR BUSINESS</div>
+    <div style="font-size:13px; color:#FFD700; font-weight:700; margin-top:6px;" id="custBannerSub">🕒 Operating Hours: 16:00 – 21:30</div>
   </div>
-
-  <div id="storeHoursLabel" style="text-align:center; font-size:12px; color:var(--gold); font-weight:700; margin:8px 0 4px;">🕒 Operating Hours: Loading...</div>
 
 
 
@@ -1732,18 +1730,13 @@
       fetch(DB_BASE + '/managerSettings/hours.json?t=' + Date.now(), { cache: 'no-store' })
         .then(function(r) { return r.ok ? r.json() : null; })
         .then(function(hours) {
-          var closedBanner = document.getElementById('storeClosedBanner');
+          var banner = document.getElementById('customerStoreStatusBanner');
+          var icon = document.getElementById('custBannerIcon');
+          var title = document.getElementById('custBannerTitle');
+          var sub = document.getElementById('custBannerSub');
           var soonBanner = document.getElementById('closingSoonBanner');
 
-          if (!hours) {
-            isStoreClosed = false;
-            if (closedBanner) closedBanner.style.display = 'none';
-            if (soonBanner) soonBanner.style.display = 'none';
-            return;
-          }
-
-          var shouldBeClosed = false;
-          var isClosingSoon = false;
+          if (!hours || !banner) return;
 
           var openT = hours.openTime || '08:00';
           var closeT = hours.closeTime || '20:00';
@@ -1758,42 +1751,59 @@
             if (p.type === 'minute') currentMinute = parseInt(p.value, 10);
           });
           var currentMins = currentHour * 60 + currentMinute;
+
           var openParts = openT.split(':');
           var closeParts = closeT.split(':');
           var openMins = parseInt(openParts[0] || '8', 10) * 60 + parseInt(openParts[1] || '0', 10);
           var closeMins = parseInt(closeParts[0] || '20', 10) * 60 + parseInt(closeParts[1], 10);
 
-          var hoursLabel = document.getElementById('storeHoursLabel');
-          var closedTitle = document.getElementById('storeClosedTitle');
-          var closedSub = document.getElementById('storeClosedSubText');
-          var closedIcon = document.getElementById('storeClosedIcon');
-
-          if (hoursLabel) {
-            hoursLabel.textContent = '🕒 Operating Hours: ' + openT + ' – ' + closeT;
-          }
-
-          var minsUntilOpen = openMins - currentMins;
+          var shouldBeClosed = false;
+          var isClosingSoon = false;
 
           if (hours.forceStatus === 'OPEN') {
             shouldBeClosed = false;
+            if (icon) icon.textContent = '🟢';
+            if (title) { title.textContent = 'STORE IS OPEN FOR BUSINESS'; title.style.color = '#5CE68A'; }
+            if (sub) sub.textContent = '⚡ Open Now (Manager Force Open Active) · 🕒 Hours: ' + openT + ' – ' + closeT;
+            banner.style.background = 'linear-gradient(135deg, rgba(37,211,102,0.18), rgba(0,0,0,0.85))';
+            banner.style.borderColor = '#25D366';
+            banner.style.boxShadow = '0 8px 24px rgba(37,211,102,0.3)';
           } else if (hours.forceStatus === 'CLOSED') {
             shouldBeClosed = true;
-            if (closedIcon) closedIcon.textContent = '🔴';
-            if (closedTitle) closedTitle.textContent = "Sorry, We're Closed!";
-            if (closedSub) closedSub.textContent = 'We are currently manually closed. Please check back later.';
+            if (icon) icon.textContent = '🔴';
+            if (title) { title.textContent = "SORRY, WE'RE CLOSED!"; title.style.color = '#FF6B6B'; }
+            if (sub) sub.textContent = 'We are currently manually closed. Please check back later.';
+            banner.style.background = 'linear-gradient(135deg, rgba(220,53,69,0.22), rgba(0,0,0,0.85))';
+            banner.style.borderColor = '#DC3545';
+            banner.style.boxShadow = '0 8px 24px rgba(220,53,69,0.3)';
           } else {
+            var minsUntilOpen = openMins - currentMins;
+
             if (currentMins < openMins) {
               shouldBeClosed = true;
-              if (closedIcon) closedIcon.textContent = '⏳';
-              if (closedTitle) closedTitle.textContent = 'Store Opens Soon!';
-              if (closedSub) closedSub.textContent = 'We open today at ' + openT + ' (in ' + minsUntilOpen + ' minute' + (minsUntilOpen === 1 ? '' : 's') + ').';
+              if (icon) icon.textContent = '⏳';
+              if (title) { title.textContent = 'STORE OPENS SOON!'; title.style.color = '#FFD700'; }
+              if (sub) sub.textContent = 'We open today at ' + openT + ' (in ' + minsUntilOpen + ' minute' + (minsUntilOpen === 1 ? '' : 's') + ') · 🕒 Hours: ' + openT + ' – ' + closeT;
+              banner.style.background = 'linear-gradient(135deg, rgba(212,175,55,0.22), rgba(0,0,0,0.85))';
+              banner.style.borderColor = '#D4AF37';
+              banner.style.boxShadow = '0 8px 24px rgba(212,175,55,0.3)';
             } else if (currentMins >= closeMins) {
               shouldBeClosed = true;
-              if (closedIcon) closedIcon.textContent = '🔴';
-              if (closedTitle) closedTitle.textContent = "Sorry, We're Closed!";
-              if (closedSub) closedSub.textContent = 'We are closed for the day. We open tomorrow at ' + openT + '.';
+              if (icon) icon.textContent = '🔴';
+              if (title) { title.textContent = "SORRY, WE'RE CLOSED!"; title.style.color = '#FF6B6B'; }
+              if (sub) sub.textContent = 'We are closed for the day. We open tomorrow at ' + openT + ' · 🕒 Hours: ' + openT + ' – ' + closeT;
+              banner.style.background = 'linear-gradient(135deg, rgba(220,53,69,0.22), rgba(0,0,0,0.85))';
+              banner.style.borderColor = '#DC3545';
+              banner.style.boxShadow = '0 8px 24px rgba(220,53,69,0.3)';
             } else {
               shouldBeClosed = false;
+              if (icon) icon.textContent = '🟢';
+              if (title) { title.textContent = 'STORE IS OPEN FOR BUSINESS'; title.style.color = '#5CE68A'; }
+              if (sub) sub.textContent = '🕒 Operating Hours: ' + openT + ' – ' + closeT;
+              banner.style.background = 'linear-gradient(135deg, rgba(37,211,102,0.18), rgba(0,0,0,0.85))';
+              banner.style.borderColor = '#25D366';
+              banner.style.boxShadow = '0 8px 24px rgba(37,211,102,0.3)';
+
               if (currentMins >= (closeMins - soonMins)) {
                 isClosingSoon = true;
               }
@@ -1801,7 +1811,6 @@
           }
 
           isStoreClosed = shouldBeClosed;
-          if (closedBanner) closedBanner.style.display = shouldBeClosed ? 'block' : 'none';
           if (soonBanner) {
             soonBanner.style.display = (!shouldBeClosed && isClosingSoon) ? 'block' : 'none';
             if (soonBanner && isClosingSoon) {
