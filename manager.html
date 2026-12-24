@@ -3179,6 +3179,89 @@
       } catch (e) {}
     };
 
+    window.updateStoreStatusUI = function(reason) {
+      try {
+        var headerText = document.getElementById('storeStatusHeaderText');
+        var subText = document.getElementById('storeStatusSubText');
+        if (!headerText) return;
+        if (currentBusinessStatus === 'OPEN') {
+          headerText.textContent = '🟢 Store is OPEN for Business';
+          if (headerText.parentElement) {
+            headerText.parentElement.style.background = 'rgba(37,211,102,0.15)';
+            headerText.parentElement.style.borderColor = '#25D366';
+            headerText.parentElement.style.color = '#5CE68A';
+          }
+          if (subText) subText.textContent = reason || '(Open)';
+        } else {
+          headerText.textContent = '🔴 Store is CLOSED';
+          if (headerText.parentElement) {
+            headerText.parentElement.style.background = 'rgba(220,53,69,0.15)';
+            headerText.parentElement.style.borderColor = '#DC3545';
+            headerText.parentElement.style.color = '#FF8A8A';
+          }
+          if (subText) subText.textContent = reason || '(Closed)';
+        }
+      } catch (e) {}
+    };
+
+    window.loadStoreStatus = function() {
+      try {
+        fetch(DB_BASE + '/managerSettings/hours.json?t=' + Date.now(), { cache: 'no-store' })
+          .then(function(r) { return r.ok ? r.json() : null; })
+          .then(function(hours) {
+            var shouldBeClosed = false;
+            var reason = '';
+            var openT = (hours && hours.openTime) ? hours.openTime : '08:00';
+            var closeT = (hours && hours.closeTime) ? hours.closeTime : '20:00';
+
+            var modal = document.getElementById('storeHoursModal');
+            var isModalOpen = modal && modal.style.display !== 'none';
+
+            if (!isModalOpen && typeof window.updateForceStatusUI === 'function') {
+              currentForceStatus = (hours && hours.forceStatus) || null;
+              window.updateForceStatusUI();
+            }
+
+            var activeForce = isModalOpen ? currentForceStatus : ((hours && hours.forceStatus) || null);
+
+            if (activeForce === 'OPEN') {
+              shouldBeClosed = false;
+              reason = '⚡ Force Open Now (Active)';
+            } else if (activeForce === 'CLOSED') {
+              shouldBeClosed = true;
+              reason = '⚡ Force Closed Now (Active)';
+            } else {
+              var now = new Date();
+              var options = { timeZone: 'Africa/Johannesburg', hour12: false, hour: 'numeric', minute: 'numeric' };
+              var parts = new Intl.DateTimeFormat('en-US', options).formatToParts(now);
+              var currentHour = 0, currentMinute = 0;
+              parts.forEach(function(p) {
+                if (p.type === 'hour') currentHour = parseInt(p.value, 10);
+                if (p.type === 'minute') currentMinute = parseInt(p.value, 10);
+              });
+              var currentMins = currentHour * 60 + currentMinute;
+              var openParts = openT.split(':');
+              var closeParts = closeT.split(':');
+              var openMins = parseInt(openParts[0] || '8', 10) * 60 + parseInt(openParts[1] || '0', 10);
+              var closeMins = parseInt(closeParts[0] || '20', 10) * 60 + parseInt(closeParts[1] || '0', 10);
+
+              if (currentMins < openMins || currentMins >= closeMins) {
+                shouldBeClosed = true;
+                reason = '⏰ Operating Hours: Closed (' + openT + ' - ' + closeT + ')';
+              } else {
+                reason = '⏰ Operating Hours: Open (' + openT + ' - ' + closeT + ')';
+              }
+            }
+
+            currentBusinessStatus = shouldBeClosed ? 'CLOSED' : 'OPEN';
+            window.updateStoreStatusUI(reason);
+          }).catch(function() {});
+      } catch (e) {}
+    };
+
+    window.loadStoreStatus();
+    setInterval(function() { window.loadStoreStatus(); }, 5000);
+
     window.openStoreHoursModal = function() {
       try {
         var cached = JSON.parse(localStorage.getItem('ladyts_manager_hours_cache') || '{}');
