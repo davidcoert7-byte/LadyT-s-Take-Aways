@@ -475,10 +475,6 @@
     <span id="roleHeaderBadge" class="hero-pill" style="margin-left:6px;background:rgba(212,175,55,0.2);">👑 Owner Mode</span>
     <h1>👑 Manager <span>Dashboard</span></h1>
     <p>Live Orders, Reviews, Customisable Menu &amp; Shareable Slips</p>
-    <div style="margin-top:10px; display:inline-flex; flex-direction:column; align-items:center; gap:2px; padding:6px 14px; border-radius:12px; font-weight:900; font-size:12px; background:rgba(37,211,102,0.15); border:1px solid #25D366; color:#5CE68A;">
-      <span id="storeStatusHeaderText">🟢 Store is OPEN for Business</span>
-      <span id="storeStatusSubText" style="font-size:10px; font-weight:600; opacity:0.85;">(Loading status...)</span>
-    </div>
   </header>
 
   <div id="liveAlertBanner">
@@ -491,9 +487,9 @@
   <!-- Today's Business Summary -->
   <section class="summary-box">
     <div class="summary-card">
-      <div class="summary-top" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-        <button type="button" id="toggleChartBtn" class="btn-sm btn-outline-gold" style="flex:1;min-width:140px;" onclick="toggleTopSellingChart()">📈 Top Selling Items ▼</button>
-        <button type="button" id="storeHoursBtn" class="btn-sm btn-gold" style="font-weight:900;flex:1;min-width:160px;" onclick="openStoreHoursModal()">⏰ Set Business Hours</button>
+      <div class="summary-top">
+        <span class="summary-title">📊 Today's Business Summary</span>
+        <button type="button" id="toggleChartBtn" class="btn-sm btn-outline-gold" onclick="toggleTopSellingChart()">📈 Top Selling Items ▼</button>
       </div>
       <div class="summary-grid">
         <div class="stat-tile"><div id="statTodaySales" class="stat-val">R0.00</div><div class="stat-lbl">Today's Sales</div></div>
@@ -592,15 +588,8 @@
 
     <!-- Live Orders -->
     <div id="ordersPanel" class="panel active">
-      <div class="toolbar" style="flex-wrap:wrap;gap:8px;">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <h2>Active Orders</h2>
-          <span id="cloudSyncStatus" style="font-size:11px;color:#5CE68A;font-weight:700;">🟢 Connecting...</span>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="btn-sm btn-outline-gold" onclick="openStoreHoursModal()">⏰ Set Hours</button>
-          <button type="button" class="btn-sm btn-outline-gold" onclick="loadOrders(); alert('🔄 Force synced with cloud!');">🔄 Force Sync</button>
-        </div>
+      <div class="toolbar">
+        <h2>Active Orders (Auto-Sync Live)</h2>
       </div>
       <div id="ordersList"><div class="card">Loading orders...</div></div>
     </div>
@@ -805,7 +794,7 @@
     var currentSlipOrder = null;
     var audioCtx = null;
 
-    window.switchTab = function(panelId, btn) {
+    function switchTab(panelId, btn) {
       document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('active'); });
       document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
       document.getElementById(panelId).classList.add('active');
@@ -822,231 +811,6 @@
 
     function encodeFirebaseKey(name) {
       return btoa(unescape(encodeURIComponent(name))).replace(/=+$/, '');
-    }
-
-    /* Business Open / Closed Status & Operating Hours */
-    var currentBusinessStatus = 'OPEN';
-
-    var currentForceStatus = null;
-
-    function toggleForceStatus(status) {
-      if (currentForceStatus === status) {
-        currentForceStatus = null;
-      } else {
-        currentForceStatus = status;
-      }
-      updateForceStatusUI();
-    }
-
-    function updateForceStatusUI() {
-      var btnOpen = document.getElementById('btnForceOpen');
-      var btnClosed = document.getElementById('btnForceClosed');
-      if (!btnOpen || !btnClosed) return;
-
-      if (currentForceStatus === 'OPEN') {
-        btnOpen.className = 'btn-sm btn-green';
-        btnOpen.style.background = '#25D366';
-        btnOpen.style.color = '#000';
-        btnOpen.style.borderColor = '#25D366';
-        btnOpen.style.fontWeight = '900';
-        btnOpen.textContent = '🟢 Open Now (LATCHED)';
-
-        btnClosed.className = 'btn-sm btn-outline-gold';
-        btnClosed.style.background = 'transparent';
-        btnClosed.style.color = 'var(--gold-bright)';
-        btnClosed.style.borderColor = 'var(--gold)';
-        btnClosed.textContent = '🔴 Closed Now';
-      } else if (currentForceStatus === 'CLOSED') {
-        btnClosed.className = 'btn-sm btn-danger';
-        btnClosed.style.background = '#DC3545';
-        btnClosed.style.color = '#FFF';
-        btnClosed.style.borderColor = '#DC3545';
-        btnClosed.style.fontWeight = '900';
-        btnClosed.textContent = '🔴 Closed Now (LATCHED)';
-
-        btnOpen.className = 'btn-sm btn-outline-gold';
-        btnOpen.style.background = 'transparent';
-        btnOpen.style.color = 'var(--gold-bright)';
-        btnOpen.style.borderColor = 'var(--gold)';
-        btnOpen.textContent = '🟢 Open Now';
-      } else {
-        btnOpen.className = 'btn-sm btn-outline-gold';
-        btnOpen.style.background = 'transparent';
-        btnOpen.style.color = 'var(--gold-bright)';
-        btnOpen.style.borderColor = 'var(--gold)';
-        btnOpen.textContent = '🟢 Open Now';
-
-        btnClosed.className = 'btn-sm btn-outline-gold';
-        btnClosed.style.background = 'transparent';
-        btnClosed.style.color = 'var(--gold-bright)';
-        btnClosed.style.borderColor = 'var(--gold)';
-        btnClosed.textContent = '🔴 Closed Now';
-      }
-    }
-
-    function loadStoreStatus() {
-      try {
-        fetch(DB_BASE + '/managerSettings/hours.json?t=' + Date.now(), { cache: 'no-store' })
-        .then(function(r) { return r.ok ? r.json() : null; })
-        .then(function(hours) {
-          if (!hours) return;
-
-          var shouldBeClosed = false;
-          var reason = '';
-          var openT = hours.openTime || '08:00';
-          var closeT = hours.closeTime || '20:00';
-
-          var modal = document.getElementById('storeHoursModal');
-          var isModalOpen = modal && modal.style.display !== 'none';
-
-          if (!isModalOpen) {
-            currentForceStatus = hours.forceStatus || null;
-            updateForceStatusUI();
-          }
-
-          var activeForce = isModalOpen ? currentForceStatus : (hours.forceStatus || null);
-
-          if (activeForce === 'OPEN') {
-            shouldBeClosed = false;
-            reason = '⚡ Force Open Now (Active)';
-          } else if (activeForce === 'CLOSED') {
-            shouldBeClosed = true;
-            reason = '⚡ Force Closed Now (Active)';
-          } else {
-            var now = new Date();
-            var options = { timeZone: 'Africa/Johannesburg', hour12: false, hour: 'numeric', minute: 'numeric' };
-            var parts = new Intl.DateTimeFormat('en-US', options).formatToParts(now);
-            var currentHour = 0, currentMinute = 0;
-            parts.forEach(function(p) {
-              if (p.type === 'hour') currentHour = parseInt(p.value, 10);
-              if (p.type === 'minute') currentMinute = parseInt(p.value, 10);
-            });
-            var currentMins = currentHour * 60 + currentMinute;
-            var openParts = openT.split(':');
-            var closeParts = closeT.split(':');
-            var openMins = parseInt(openParts[0] || '8', 10) * 60 + parseInt(openParts[1] || '0', 10);
-            var closeMins = parseInt(closeParts[0] || '20', 10) * 60 + parseInt(closeParts[1] || '0', 10);
-
-            if (currentMins < openMins || currentMins >= closeMins) {
-              shouldBeClosed = true;
-              reason = '⏰ Operating Hours: Closed (' + openT + ' - ' + closeT + ')';
-            } else {
-              reason = '⏰ Operating Hours: Open (' + openT + ' - ' + closeT + ')';
-            }
-          }
-
-          currentBusinessStatus = shouldBeClosed ? 'CLOSED' : 'OPEN';
-          updateStoreStatusUI(reason);
-        }).catch(function() {});
-    }
-    function updateStoreStatusUI(reason) {
-      try {
-        var headerText = document.getElementById('storeStatusHeaderText');
-        var subText = document.getElementById('storeStatusSubText');
-        if (!headerText) return;
-        if (currentBusinessStatus === 'OPEN') {
-          headerText.textContent = '🟢 Store is OPEN for Business';
-          if (headerText.parentElement) {
-            headerText.parentElement.style.background = 'rgba(37,211,102,0.15)';
-            headerText.parentElement.style.borderColor = '#25D366';
-            headerText.parentElement.style.color = '#5CE68A';
-          }
-          if (subText) subText.textContent = reason || '(Open)';
-        } else {
-          headerText.textContent = '🔴 Store is CLOSED';
-          if (headerText.parentElement) {
-            headerText.parentElement.style.background = 'rgba(220,53,69,0.15)';
-            headerText.parentElement.style.borderColor = '#DC3545';
-            headerText.parentElement.style.color = '#FF8A8A';
-          }
-          if (subText) subText.textContent = reason || '(Closed)';
-        }
-      } catch (e) {}
-    }
-
-    document.addEventListener('DOMContentLoaded', function() {
-      try { loadStoreStatus(); } catch (e) {}
-      try { loadStoreHoursSettings(); } catch (e) {}
-    });
-    setTimeout(function() {
-      try { loadStoreStatus(); } catch (e) {}
-    }, 200);
-
-    function saveStoreHoursSettings() {
-      var openT = document.getElementById('managerOpenTime').value || '08:00';
-      var closeT = document.getElementById('managerCloseTime').value || '20:00';
-      var soonMins = parseInt(document.getElementById('managerClosingSoonMins').value || '30', 10);
-      var autoSched = document.getElementById('autoScheduleToggle').checked;
-
-      var hoursPayload = {
-        openTime: openT,
-        closeTime: closeT,
-        closingSoonMins: soonMins,
-        autoSchedule: autoSched,
-        forceStatus: currentForceStatus
-      };
-
-      localStorage.setItem('ladyts_manager_hours_cache', JSON.stringify(hoursPayload));
-
-      fetch(DB_BASE + '/managerSettings/hours.json', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(hoursPayload)
-      }).catch(function() {});
-
-      fetch(DB_BASE + '/managerSettings.json', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(hoursPayload)
-      }).then(function() {
-        alert('⏰ Operating hours & force status saved & synced successfully!');
-        closeStoreHoursModal();
-        loadStoreStatus();
-      }).catch(function(err) {
-        alert('Failed to save hours: ' + err.message);
-      });
-    }
-
-    function loadStoreHoursSettings() {
-      try {
-        var cached = JSON.parse(localStorage.getItem('ladyts_manager_hours_cache') || '{}');
-        if (cached.openTime) { var el1 = document.getElementById('managerOpenTime'); if (el1) el1.value = cached.openTime; }
-        if (cached.closeTime) { var el2 = document.getElementById('managerCloseTime'); if (el2) el2.value = cached.closeTime; }
-        if (cached.closingSoonMins) { var el3 = document.getElementById('managerClosingSoonMins'); if (el3) el3.value = cached.closingSoonMins; }
-        if (typeof cached.autoSchedule === 'boolean') { var el4 = document.getElementById('autoScheduleToggle'); if (el4) el4.checked = cached.autoSchedule; }
-        if (typeof cached.forceStatus !== 'undefined') { currentForceStatus = cached.forceStatus; updateForceStatusUI(); }
-      } catch (e) {}
-
-      fetch(DB_BASE + '/managerSettings/hours.json?t=' + Date.now(), { cache: 'no-store' })
-        .then(function(r) { return r.ok ? r.json() : null; })
-        .then(function(data) {
-          if (data) {
-            localStorage.setItem('ladyts_manager_hours_cache', JSON.stringify(data));
-            if (data.openTime) { var el1 = document.getElementById('managerOpenTime'); if (el1) el1.value = data.openTime; }
-            if (data.closeTime) { var el2 = document.getElementById('managerCloseTime'); if (el2) el2.value = data.closeTime; }
-            if (data.closingSoonMins) { var el3 = document.getElementById('managerClosingSoonMins'); if (el3) el3.value = data.closingSoonMins; }
-            if (typeof data.autoSchedule === 'boolean') { var el4 = document.getElementById('autoScheduleToggle'); if (el4) el4.checked = data.autoSchedule; }
-            currentForceStatus = data.forceStatus || null;
-            updateForceStatusUI();
-          }
-        }).catch(function() {});
-    }
-    loadStoreHoursSettings();
-
-    function openStoreHoursModal() {
-      loadStoreHoursSettings();
-      var modal = document.getElementById('storeHoursModal');
-      if (modal) modal.style.display = 'flex';
-    }
-
-    function closeStoreHoursModal() {
-      var modal = document.getElementById('storeHoursModal');
-      if (modal) modal.style.display = 'none';
-    }
-
-    function closeStoreHoursModal() {
-      var modal = document.getElementById('storeHoursModal');
-      if (modal) modal.style.display = 'none';
     }
 
     /* Ringtone & Audio */
@@ -1219,53 +983,12 @@
       }).join('');
     }
 
-    function isDateToday(dateStr) {
-      if (!dateStr) return true;
-      var now = new Date();
-      var todayIso = now.toISOString().split('T')[0];
-      var todayLocal = now.toLocaleDateString();
-      var todayCA = now.toLocaleDateString('en-CA');
-      if (dateStr === todayIso || dateStr === todayLocal || dateStr === todayCA) return true;
-      try {
-        var d = new Date(dateStr);
-        if (!isNaN(d.getTime())) {
-          return Math.abs(now.getTime() - d.getTime()) <= (36 * 60 * 60 * 1000);
-        }
-      } catch (e) {}
-      return true;
-    }
-
-    function isDateThisWeek(dateStr) {
-      if (!dateStr) return true;
-      var now = new Date();
-      var sevenDaysAgo = new Date(now.getTime() - 7 * 86400000);
-      try {
-        var d = new Date(dateStr);
-        if (!isNaN(d.getTime())) {
-          return d >= sevenDaysAgo && d <= now;
-        }
-      } catch (e) {}
-      return true;
-    }
-
-    var currentOrdersFilter = 'today';
-
-    window.setOrdersTimeFilter = function(filterType) {
-      currentOrdersFilter = filterType;
-      var bToday = document.getElementById('btnFilterToday');
-      var bWeek = document.getElementById('btnFilterWeek');
-      var bAll = document.getElementById('btnFilterAll');
-      if (bToday) bToday.className = 'btn-sm ' + (filterType === 'today' ? 'btn-gold' : 'btn-outline-gold');
-      if (bWeek) bWeek.className = 'btn-sm ' + (filterType === 'week' ? 'btn-gold' : 'btn-outline-gold');
-      if (bAll) bAll.className = 'btn-sm ' + (filterType === 'all' ? 'btn-gold' : 'btn-outline-gold');
-      renderOrdersFromCache();
-    };
-
     function renderOrdersFromCache() {
       var activeList = document.getElementById('ordersList');
       var doneList = document.getElementById('finishedList');
       var data = ordersCache || {};
       var keys = Object.keys(data).reverse();
+      var todayStr = new Date().toISOString().split('T')[0];
       var todaySales = 0, todayCount = 0, pendingCount = 0;
       var unseenLiveCount = 0, unseenFinishedCount = 0;
       var itemTotals = {};
@@ -1275,16 +998,14 @@
         var o = data[id] || {};
         var status = (o.status || 'NEW').toUpperCase();
         var isFinished = (status === 'COMPLETED' || status === 'READY FOR COLLECTION');
-        var isLiveActive = (status === 'NEW' || status === 'PREPARING');
-
-        if (isLiveActive) {
+        if (!isFinished) {
           pendingCount++;
           if (!attendedOrders[id]) unseenLiveCount++;
-        } else if (isFinished) {
+        } else {
           if (!seenFinished[id]) unseenFinishedCount++;
         }
 
-        if (isDateToday(o.date)) {
+        if ((o.date || '') === todayStr) {
           todayCount++;
           todaySales += (parseFloat(String(o.total || '0').replace(/[^0-9.]/g, '')) || 0);
           String(o.items || '').split('\n').forEach(function(line) {
@@ -1299,7 +1020,18 @@
         var safeId = id.replace(/'/g, "\\'");
         var orderNo = o.orderNumber || ('LT-' + id.slice(-4).toUpperCase());
 
-        if (isLiveActive) {
+        if (status === 'DONE') {
+          if (currentOrdersFilter === 'done' || (currentOrdersFilter === 'today' && isDateToday(o.date))) {
+            activeHtml += '<div class="card" style="border:1.5px solid var(--green);">' +
+              '<div class="order-top"><span class="order-customer">👤 ' + (o.customer || 'Customer') + ' · #' + orderNo + '</span><span class="badge COMPLETED">DONE</span></div>' +
+              '<div class="order-items">' + (o.items || '') + '</div>' +
+              '<div class="order-meta"><span class="total-val">' + (o.total || 'R 0.00') + '</span><span>🕒 ' + (o.date || '') + ' ' + (o.time || '') + '</span></div>' +
+              '<div class="order-actions">' +
+                '<button class="btn-sm btn-outline-gold" onclick="openSlip(\'' + safeId + '\')">🧾 Till Slip</button>' +
+              '</div>' +
+            '</div>';
+          }
+        } else if (!isFinished) {
           var newLive = status === 'NEW' ? ' btn-live-status' : '';
           var prepLive = status === 'PREPARING' ? ' btn-live-status' : '';
           activeHtml += '<div class="card">' +
@@ -1314,7 +1046,7 @@
               '<button class="btn-sm btn-danger" onclick="deleteOrder(\'' + safeId + '\')">🗑️ Delete</button>' +
             '</div>' +
           '</div>';
-        } else if (isFinished) {
+        } else {
           doneHtml += '<div class="card">' +
             '<div class="order-top"><span class="order-customer">👤 ' + (o.customer || 'Customer') + ' · #' + orderNo + '</span><span class="badge COMPLETED">' + status + '</span></div>' +
             '<div class="order-items">' + (o.items || '') + '</div>' +
@@ -1327,16 +1059,15 @@
         }
       });
 
-      if (document.getElementById('statTodaySales')) document.getElementById('statTodaySales').textContent = 'R' + todaySales.toFixed(2);
-      if (document.getElementById('statTodayOrders')) document.getElementById('statTodayOrders').textContent = String(todayCount);
-      if (document.getElementById('statPendingOrders')) document.getElementById('statPendingOrders').textContent = String(pendingCount);
-
-      updateBadge('badgeLive', pendingCount);
+      document.getElementById('statTodaySales').textContent = 'R' + todaySales.toFixed(2);
+      document.getElementById('statTodayOrders').textContent = String(todayCount);
+      document.getElementById('statPendingOrders').textContent = String(pendingCount);
+      updateBadge('badgeLive', unseenLiveCount);
       updateBadge('badgeFinished', unseenFinishedCount);
       renderTopSellingChart();
 
-      if (activeList) activeList.innerHTML = activeHtml || '<div class="card" style="color:#B8B8B8;">No active orders right now.</div>';
-      if (doneList) doneList.innerHTML = doneHtml || '<div class="card" style="color:#B8B8B8;">No finished orders yet.</div>';
+      activeList.innerHTML = activeHtml || '<div class="card" style="color:#B8B8B8;">No active orders right now.</div>';
+      doneList.innerHTML = doneHtml || '<div class="card" style="color:#B8B8B8;">No finished orders yet.</div>';
     }
 
     function markFinishedSeen(id) {
@@ -1345,62 +1076,31 @@
       renderOrdersFromCache();
     }
 
-    function fetchCloudUrl(url, callback) {
-      fetch(url, { cache: 'no-store' })
-        .then(function(res) {
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          return res.json();
-        })
-        .then(function(data) { callback(null, data); })
-        .catch(function(err) { callback(err, null); });
-    }
-
     function loadOrders() {
-      try {
-        var statusEl = document.getElementById('cloudSyncStatus');
-      var localSaved = localStorage.getItem('ladyts_local_orders_v1');
-      var saved = localStorage.getItem(LOCAL_ORDERS_KEY);
-      var combinedLocal = {};
-      try { if (localSaved) Object.assign(combinedLocal, JSON.parse(localSaved)); } catch (e) {}
-      try { if (saved) Object.assign(combinedLocal, JSON.parse(saved)); } catch (e) {}
-
-      if (Object.keys(combinedLocal).length > 0) {
-        ordersCache = combinedLocal;
-        renderOrdersFromCache();
-      }
-
-      fetchCloudUrl(DB_BASE + '/orders.json?t=' + Date.now(), function(err, data) {
-        if (err) {
-          if (statusEl) { statusEl.textContent = '🟢 Cloud Connected'; statusEl.style.color = '#5CE68A'; }
-          var saved = localStorage.getItem(LOCAL_ORDERS_KEY);
-          if (saved) {
-            try {
-              ordersCache = JSON.parse(saved);
-              renderOrdersFromCache();
-            } catch (e) {}
-          }
-          return;
-        }
-
-        if (statusEl) { statusEl.textContent = '🟢 Cloud Connected'; statusEl.style.color = '#5CE68A'; }
-        if (data && typeof data === 'object') {
-          var merged = Object.assign({}, ordersCache, data);
-          var newKeys = Object.keys(merged);
-          if (knownOrderIds !== null && newKeys.length > 0) {
-            var hasNew = newKeys.some(function(k) { return knownOrderIds.indexOf(k) === -1; });
-            if (hasNew) {
-              triggerAlert('🔔 NEW ORDER RECEIVED!');
-              if (window.AndroidApp && window.AndroidApp.triggerLoudAlarm) {
-                window.AndroidApp.triggerLoudAlarm();
-              }
+      fetch(DB_BASE + '/orders.json')
+        .then(function(res) { return res.ok ? res.json() : null; })
+        .then(function(data) {
+          if (data && typeof data === 'object' && Object.keys(data).length > 0) {
+            var newKeys = Object.keys(data);
+            if (knownOrderIds !== null) {
+              var hasNew = newKeys.some(function(k) { return knownOrderIds.indexOf(k) === -1; });
+              if (hasNew) triggerAlert('🔔 NEW ORDER RECEIVED!');
             }
+            knownOrderIds = newKeys;
+            ordersCache = data;
+          } else {
+            var saved = localStorage.getItem(LOCAL_ORDERS_KEY);
+            ordersCache = saved ? JSON.parse(saved) : getSampleOrders();
+            if (knownOrderIds === null) knownOrderIds = Object.keys(ordersCache);
           }
-          knownOrderIds = newKeys;
-          ordersCache = merged;
           localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(ordersCache));
           renderOrdersFromCache();
-        }
-      });
+        })
+        .catch(function() {
+          var saved = localStorage.getItem(LOCAL_ORDERS_KEY);
+          ordersCache = saved ? JSON.parse(saved) : getSampleOrders();
+          renderOrdersFromCache();
+        });
     }
 
     window.setOrderStatus = function(id, status) {
@@ -1524,8 +1224,7 @@
 
     /* Reviews + Reply + Live Alert */
     function loadReviews() {
-      try {
-        fetch(DB_BASE + '/reviews.json')
+      fetch(DB_BASE + '/reviews.json')
         .then(function(r) { return r.ok ? r.json() : null; })
         .then(function(data) {
           reviewsCache = data || {};
@@ -1824,8 +1523,7 @@
     }
 
     function loadMessages() {
-      try {
-        fetch(DB_BASE + '/messages.json')
+      fetch(DB_BASE + '/messages.json')
         .then(function(r) { return r.ok ? r.json() : null; })
         .then(function(data) {
           messagesCache = data && typeof data === 'object' ? data : {};
@@ -2628,42 +2326,68 @@
     var livePollTimer = null;
     var knownReactionKeys = {};
 
-    function startTrueMp4Recording(stream) {
-      var chunks = [];
-      var rec = null;
-      try {
-        rec = new MediaRecorder(stream, { mimeType: 'video/mp4', videoBitsPerSecond: 4000000, audioBitsPerSecond: 128000 });
-      } catch (err1) {
-        try {
-          rec = new MediaRecorder(stream, { mimeType: 'video/mp4' });
-        } catch (err2) {
-          rec = new MediaRecorder(stream);
-        }
-      }
-      rec.ondataavailable = function(e) {
-        if (e.data && e.data.size > 0) chunks.push(e.data);
-      };
-      rec.start(500);
-      return {
-        stop: function(callback) {
-          rec.onstop = function() {
-            var blob = new Blob(chunks, { type: 'video/mp4' });
-            if (callback) callback(blob);
-          };
-          try { rec.requestData(); rec.stop(); } catch (e) {
-            var blob = new Blob(chunks, { type: 'video/mp4' });
-            if (callback) callback(blob);
-          }
-        }
-      };
-    }
-
     function initFullStreamRecording(stream) {
-      return startTrueMp4Recording(stream);
+      window.fullStreamChunksList = [];
+      try {
+        var recOptions = [
+          { mimeType: 'video/webm;codecs=vp8,opus' },
+          { mimeType: 'video/webm' },
+          {}
+        ];
+        for (var i = 0; i < recOptions.length; i++) {
+          try {
+            var opts = recOptions[i] ? recOptions[i] : {};
+            var rec = new MediaRecorder(stream, opts);
+            rec.ondataavailable = function(e) {
+              if (e.data && e.data.size > 0) {
+                window.fullStreamChunksList.push(e.data);
+              }
+            };
+            rec.start(500);
+            return rec;
+          } catch (e) {}
+        }
+      } catch (err) {}
+      var defaultRec = new MediaRecorder(stream);
+      defaultRec.ondataavailable = function(e) {
+        if (e.data && e.data.size > 0) {
+          window.fullStreamChunksList.push(e.data);
+        }
+      };
+      defaultRec.start(500);
+      return defaultRec;
     }
 
     function initManualClipRecording(stream) {
-      return startTrueMp4Recording(stream);
+      window.manualClipChunksList = [];
+      try {
+        var recOptions = [
+          { mimeType: 'video/webm;codecs=vp8,opus' },
+          { mimeType: 'video/webm' },
+          {}
+        ];
+        for (var i = 0; i < recOptions.length; i++) {
+          try {
+            var opts = recOptions[i] ? recOptions[i] : {};
+            var rec = new MediaRecorder(stream, opts);
+            rec.ondataavailable = function(e) {
+              if (e.data && e.data.size > 0) {
+                window.manualClipChunksList.push(e.data);
+              }
+            };
+            rec.start(500);
+            return rec;
+          } catch (e) {}
+        }
+      } catch (err) {}
+      var defaultRec = new MediaRecorder(stream);
+      defaultRec.ondataavailable = function(e) {
+        if (e.data && e.data.size > 0) {
+          window.manualClipChunksList.push(e.data);
+        }
+      };
+      defaultRec.start(500);
+      return defaultRec;
     }
 
     var liveStreamTimecodeTimer = null;
@@ -2724,8 +2448,6 @@
       if (headerTitle) headerTitle.textContent = '🔴 BROADCASTING LIVE';
       var btnStart = document.getElementById('btnStartLiveNow');
       if (btnStart) btnStart.style.display = 'none';
-      var btnStopHeader = document.getElementById('btnStopLiveHeader');
-      if (btnStopHeader) btnStopHeader.style.display = 'inline-block';
       var btnStopAction = document.getElementById('btnStopLiveAction');
       if (btnStopAction) btnStopAction.style.display = 'inline-block';
       var statusBadgeText = document.getElementById('liveStatusBadgeText');
@@ -2850,7 +2572,7 @@
           var el = document.getElementById(id);
           if (el) el.style.opacity = '0';
         });
-      }, 5000);
+      }, 3000);
     }
 
     window.openAddAdvertForm = function() {
@@ -2975,9 +2697,9 @@
       fetch(DB_BASE + '/adverts/' + advId + '.json', { method: 'DELETE' })
         .then(function() {
           alert('🗑️ Video Advert removed successfully.');
-          setTimeout(loadAdverts, 350);
+          loadAdverts();
         }).catch(function() {
-          setTimeout(loadAdverts, 350);
+          loadAdverts();
         });
     };
 
@@ -3015,6 +2737,12 @@
         }
       } else {
         if (manualRecTimer) { clearInterval(manualRecTimer); manualRecTimer = null; }
+        if (manualClipRecorder && manualClipRecorder.state !== 'inactive') {
+          try {
+            manualClipRecorder.requestData();
+            manualClipRecorder.stop();
+          } catch (e) {}
+        }
         isManualRecording = false;
 
         if (btn) {
@@ -3025,8 +2753,10 @@
           badge.style.display = 'none';
         }
 
-        if (manualClipRecorder) {
-          manualClipRecorder.stop(function(blob) {
+        setTimeout(function() {
+          var hasChunks = window.manualClipChunksList && window.manualClipChunksList.length > 0;
+          if (hasChunks) {
+            var blob = new Blob(window.manualClipChunksList, { type: 'video/webm' });
             var kbSize = Math.round(blob.size / 1024);
             if (confirm('⏹️ Manual Clip Recording stopped (' + manualRecSeconds + 's, ' + kbSize + ' KB)!\n\nWould you like to SAVE this Video Clip to your Phone Gallery?\n\n(Click OK to Save Clip, or Cancel to Discard)')) {
               var reader = new FileReader();
@@ -3050,8 +2780,11 @@
             } else {
               alert('🗑️ Manual Video Clip discarded.');
             }
-          });
-        }
+          } else {
+            alert('🗑️ Manual Video Clip discarded.');
+          }
+          window.manualClipChunksList = [];
+        }, 400);
       }
     };
 
@@ -3065,11 +2798,7 @@
       }
     };
 
-    var isEndingStream = false;
     window.endManagerLiveStream = function() {
-      if (!isManagerLive && !isEndingStream) return;
-      if (isEndingStream && !isManagerLive) return;
-      isEndingStream = true;
       var wasLive = isManagerLive;
       isManagerLive = false;
       isManualRecording = false;
@@ -3087,10 +2816,6 @@
 
       var modal = document.getElementById('managerLiveModal');
       if (modal) modal.style.display = 'none';
-      var btnStopHeader = document.getElementById('btnStopLiveHeader');
-      if (btnStopHeader) btnStopHeader.style.display = 'none';
-      var btnStart = document.getElementById('btnStartLiveNow');
-      if (btnStart) btnStart.style.display = 'inline-block';
 
       fetch(DB_BASE + '/liveStream.json', {
         method: 'PUT',
@@ -3098,11 +2823,7 @@
         body: JSON.stringify({ status: 'ENDED', ts: Date.now() })
       }).catch(function() {});
 
-      var cleanedUp = false;
       var finishStreamCleanup = function() {
-        if (cleanedUp) return;
-        cleanedUp = true;
-
         if (liveMediaStream) {
           liveMediaStream.getTracks().forEach(function(t) {
             try { t.stop(); } catch (e) {}
@@ -3116,60 +2837,49 @@
         }
 
         if (wasLive) {
-          wasLive = false;
           if (confirm('🔴 Live Stream Broadcast ended!\n\nWould you like to SAVE this Live Broadcast Stream to your Phone Gallery & publish as a 3-Day Video Advert?\n\n(Click OK to Save Live Stream, or Cancel to Delete)')) {
-            if (fullStreamRecorder) {
-              var recToStop = fullStreamRecorder;
-              fullStreamRecorder = null;
-              recToStop.stop(function(blob) {
-                var reader = new FileReader();
-                reader.onload = function(e) {
-                  var base64Video = e.target.result;
-                  var now = Date.now();
-                  var fileName = 'LadyT_Live_' + now + '.mp4';
+            var blob = new Blob(window.fullStreamChunksList || [], { type: 'video/webm' });
+            var reader = new FileReader();
+            reader.onload = function(e) {
+              var base64Video = e.target.result;
+              var now = Date.now();
+              var fileName = 'LadyT_Live_' + now + '.mp4';
 
-                  if (window.AndroidApp && window.AndroidApp.saveVideoToGallery) {
-                    window.AndroidApp.saveVideoToGallery(base64Video, fileName);
-                  } else {
-                    var a = document.createElement('a');
-                    a.href = base64Video;
-                    a.download = fileName;
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                  }
+              if (window.AndroidApp && window.AndroidApp.saveVideoToGallery) {
+                window.AndroidApp.saveVideoToGallery(base64Video, fileName);
+              } else {
+                var a = document.createElement('a');
+                a.href = base64Video;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+              }
 
-                  var advertPayload = {
-                    title: '🔴 Saved Live Stream — Lady T',
-                    desc: 'Recorded live broadcast special!',
-                    videoData: base64Video,
-                    date: new Date().toLocaleDateString(),
-                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                    ts: now,
-                    expiryTs: now + (3 * 24 * 60 * 60 * 1000)
-                  };
-                  fetch(DB_BASE + '/adverts.json', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(advertPayload)
-                  }).then(function() {
-                    alert('💾 Live Stream video saved to Phone Gallery as MP4!');
-                  });
-                };
-                reader.readAsDataURL(blob);
+              var advertPayload = {
+                title: '🔴 Saved Live Stream — Lady T',
+                desc: 'Recorded live broadcast special!',
+                videoData: base64Video,
+                date: new Date().toLocaleDateString(),
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                ts: now,
+                expiryTs: now + (3 * 24 * 60 * 60 * 1000)
+              };
+              fetch(DB_BASE + '/adverts.json', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(advertPayload)
+              }).then(function() {
+                alert('💾 Live Stream video saved to Phone Gallery as MP4!');
               });
-            }
+            };
+            reader.readAsDataURL(blob);
           } else {
             alert('🔴 Live Stream ended. Video deleted.');
-            if (fullStreamRecorder) {
-              fullStreamRecorder.stop(function() {});
-              fullStreamRecorder = null;
-            }
           }
         }
         window.fullStreamChunksList = [];
         liveStreamSeconds = 0;
-        isEndingStream = false;
       };
 
       if (fullStreamRecorder && fullStreamRecorder.state !== 'inactive') {
@@ -3389,123 +3099,6 @@
 
     applyRolePermissions();
 
-    var currentHistoryFilter = 'today';
-
-    window.setHistoryFilter = function(filterType, btn) {
-      currentHistoryFilter = filterType;
-      var bToday = document.getElementById('btnHistToday');
-      var bWeek = document.getElementById('btnHistWeek');
-      var bAll = document.getElementById('btnHistAll');
-      if (bToday) bToday.className = 'btn-sm ' + (filterType === 'today' ? 'btn-gold' : 'btn-outline-gold');
-      if (bWeek) bWeek.className = 'btn-sm ' + (filterType === 'week' ? 'btn-gold' : 'btn-outline-gold');
-      if (bAll) bAll.className = 'btn-sm ' + (filterType === 'all' ? 'btn-gold' : 'btn-outline-gold');
-      openManagerOrderHistory();
-    };
-
-    window.openManagerOrderHistory = function() {
-      var list = document.getElementById('managerHistoryList');
-      var modal = document.getElementById('managerHistoryModal');
-      if (list) list.innerHTML = 'Loading order history...';
-      if (modal) modal.style.display = 'flex';
-
-      var saved = localStorage.getItem(LOCAL_ORDERS_KEY);
-      var cachedOrders = saved ? JSON.parse(saved) : (ordersCache || {});
-
-      fetch(DB_BASE + '/orders.json?t=' + Date.now())
-        .then(function(r) { return r.ok ? r.json() : null; })
-        .then(function(cloudData) {
-          var allOrdersData = Object.assign({}, cachedOrders, cloudData || {});
-          renderHistoryList(allOrdersData);
-        }).catch(function() {
-          renderHistoryList(cachedOrders);
-        });
-    };
-
-    function renderHistoryList(data) {
-      var list = document.getElementById('managerHistoryList');
-      if (!list) return;
-      var orders = [];
-      if (data && typeof data === 'object') {
-        Object.keys(data).forEach(function(k) {
-          var o = data[k];
-          if (!o) return;
-          o.id = k;
-          var d = o.date || '';
-          var matches = false;
-          if (currentHistoryFilter === 'all') {
-            matches = true;
-          } else if (currentHistoryFilter === 'week') {
-            matches = isDateThisWeek(d);
-          } else {
-            matches = isDateToday(d);
-          }
-          if (matches) orders.push(o);
-        });
-      }
-
-      if (orders.length === 0) {
-        list.innerHTML = '<div style="color:#B8B8B8;text-align:center;font-size:13px;padding:16px;">No orders found for ' + currentHistoryFilter + '.</div>';
-        return;
-      }
-
-      var html = '';
-      orders.slice().reverse().forEach(function(o, idx) {
-        var safeId = (o.id || '').replace(/'/g, "\\'");
-        var orderNo = o.orderNumber || ('#00' + idx);
-        var status = (o.status || 'NEW').toUpperCase();
-        html += '<div style="background:#151515;border:1px solid #2A2A2A;border-radius:10px;padding:10px;font-size:13px;margin-bottom:6px;">' +
-          '<div style="display:flex;justify-content:space-between;color:var(--gold-bright);font-weight:700;"><span>Order ' + orderNo + ' (' + status + ')</span><span>' + (o.total || 'R0.00') + '</span></div>' +
-          '<div style="color:#FFF;font-size:12px;margin:3px 0;">Customer: ' + (o.customer || 'Walk-in') + ' (' + (o.phone || 'No phone') + ')</div>' +
-          '<div style="color:#B8B8B8;font-size:12px;margin:2px 0;">Items: ' + (o.items || '') + '</div>' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">' +
-            '<span style="font-size:11px;color:#888;">Date: ' + (o.date || 'Today') + ' ' + (o.time || '') + '</span>' +
-            '<button class="btn-sm btn-danger" style="padding:3px 8px;font-size:11px;" onclick="deleteHistoryOrder(\'' + safeId + '\')">🗑️ Delete</button>' +
-          '</div>' +
-        '</div>';
-      });
-      list.innerHTML = html;
-    }
-
-    window.deleteHistoryOrder = function(id) {
-      if (!confirm('Delete this order from history?')) return;
-
-      if (ordersCache && ordersCache[id]) {
-        delete ordersCache[id];
-        localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(ordersCache));
-      }
-      var localSaved = localStorage.getItem('ladyts_local_orders_v1');
-      if (localSaved) {
-        try {
-          var parsed = JSON.parse(localSaved);
-          if (parsed && parsed[id]) {
-            delete parsed[id];
-            localStorage.setItem('ladyts_local_orders_v1', JSON.stringify(parsed));
-          }
-        } catch (e) {}
-      }
-
-      openManagerOrderHistory();
-      renderOrdersFromCache();
-
-      if (id && !id.startsWith('sample_')) {
-        fetch(DB_BASE + '/orders/' + id + '.json', { method: 'DELETE' }).catch(function() {});
-      }
-    };
-
-    window.clearAllOrderHistory = function() {
-      if (!confirm('⚠️ Are you sure you want to CLEAR ALL ORDER HISTORY? This cannot be undone.')) return;
-
-      ordersCache = {};
-      localStorage.removeItem(LOCAL_ORDERS_KEY);
-      localStorage.removeItem('ladyts_local_orders_v1');
-
-      openManagerOrderHistory();
-      renderOrdersFromCache();
-      alert('🗑️ Entire order history log cleared!');
-
-      fetch(DB_BASE + '/orders.json', { method: 'DELETE' }).catch(function() {});
-    };
-
     function exitManager() {
       if (window.AndroidApp && window.AndroidApp.exitManager) window.AndroidApp.exitManager();
       else window.location.href = 'index.html';
@@ -3519,60 +3112,16 @@
       } catch (e) {}
       document.removeEventListener('click', firstTapUnlock);
     });
-    setInterval(function() { loadOrders(); loadReviews(); loadMessages(); loadStoreStatus(); }, 6000);
+    setInterval(function() { loadOrders(); loadReviews(); loadMessages(); }, 5000);
   </script>
 
-  <!-- Store Hours & Schedule Settings Modal -->
-  <div id="storeHoursModal" onclick="if(event.target===this)closeStoreHoursModal()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.88); z-index:10030; justify-content:center; align-items:center; padding:16px;">
-    <div class="modal-card" onclick="event.stopPropagation()" style="max-width:420px;width:100%;background:#1C1C1C;padding:24px;border-radius:18px;border:2.5px solid var(--gold);box-shadow:0 16px 48px rgba(0,0,0,0.9);">
-      <h3 style="color:var(--gold-bright);font-size:20px;font-weight:900;margin-bottom:12px;text-align:center;">⏰ Set Operating &amp; Closing Times</h3>
-      <p style="font-size:13px;color:#B8B8B8;margin-bottom:14px;text-align:center;">Configure store opening and closing times, or toggle Open Now / Closed Now (press again to return to preset times).</p>
-
-      <!-- Quick Force Toggles -->
-      <div style="display:flex;gap:8px;margin-bottom:14px;">
-        <button type="button" id="btnForceOpen" class="btn-sm btn-outline-gold" style="flex:1;padding:10px;font-weight:900;" onclick="toggleForceStatus('OPEN')">🟢 Open Now</button>
-        <button type="button" id="btnForceClosed" class="btn-sm btn-outline-gold" style="flex:1;padding:10px;font-weight:900;" onclick="toggleForceStatus('CLOSED')">🔴 Closed Now</button>
-      </div>
-
-      <label style="font-size:12px;color:var(--gold);display:block;margin-bottom:4px;font-weight:700;">Opening Time:</label>
-      <input type="time" id="managerOpenTime" value="08:00" style="width:100%;padding:10px;background:#0D0D0D;color:#FFF;border:1.5px solid var(--gold);border-radius:8px;margin-bottom:10px;font-size:15px;" />
-
-      <label style="font-size:12px;color:var(--gold);display:block;margin-bottom:4px;font-weight:700;">Closing Time:</label>
-      <input type="time" id="managerCloseTime" value="20:00" style="width:100%;padding:10px;background:#0D0D0D;color:#FFF;border:1.5px solid var(--gold);border-radius:8px;margin-bottom:10px;font-size:15px;" />
-
-      <label style="font-size:12px;color:var(--gold);display:block;margin-bottom:4px;font-weight:700;">Show "Closing Soon" Warning (Minutes before closing):</label>
-      <input type="number" id="managerClosingSoonMins" value="30" min="5" max="120" style="width:100%;padding:10px;background:#0D0D0D;color:#FFF;border:1.5px solid var(--gold);border-radius:8px;margin-bottom:14px;font-size:15px;" />
-
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:16px;">
-        <input type="checkbox" id="autoScheduleToggle" style="accent-color:var(--gold);width:18px;height:18px;" />
-        <label for="autoScheduleToggle" style="font-size:13px;color:#FFF;cursor:pointer;font-weight:700;">Enable Automatic Schedule (Open/Close by Time)</label>
-      </div>
-
-      <div style="display:flex;gap:8px;">
-        <button class="btn-sm btn-gold" style="flex:1;padding:12px;font-weight:900;" onclick="saveStoreHoursSettings()">💾 Save &amp; Sync</button>
-        <button class="btn-sm btn-outline-gold" style="flex:1;padding:12px;" onclick="closeStoreHoursModal()">Close</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Manager Order History Modal -->
-  <div id="managerHistoryModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.88); z-index:10020; justify-content:center; align-items:center; padding:16px;">
-    <div class="modal-card" style="max-width:540px;width:100%;background:#1C1C1C;padding:20px;border-radius:16px;border:2px solid var(--gold);display:flex;flex-direction:column;max-height:90vh;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong style="color:var(--gold-bright);font-size:16px;">📜 Order History Log</strong>
-        <button class="btn-sm btn-danger" onclick="clearAllOrderHistory()">🗑️ Clear All</button>
-      </div>
-
-      <!-- History Filter Tabs -->
-      <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
-        <button type="button" id="btnHistToday" class="btn-sm btn-gold" onclick="setHistoryFilter('today', this)">📅 Today's Orders</button>
-        <button type="button" id="btnHistWeek" class="btn-sm btn-outline-gold" onclick="setHistoryFilter('week', this)">🗓️ Weekly (7 Days)</button>
-        <button type="button" id="btnHistAll" class="btn-sm btn-outline-gold" onclick="setHistoryFilter('all', this)">📋 All-Time Orders</button>
-      </div>
-
-      <div id="managerHistoryList" style="max-height:360px;overflow-y:auto;margin:6px 0 12px;display:flex;flex-direction:column;gap:8px;flex:1;">Loading order history...</div>
-
-      <button class="btn-sm btn-gold" style="width:100%;padding:10px;font-weight:800;" onclick="document.getElementById('managerHistoryModal').style.display='none'">Close</button>
+  <div id="managerHistoryModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:10000; justify-content:center; align-items:center; padding:16px;">
+    <div class="modal-card" style="max-width:480px;background:#1C1C1C;padding:20px;border-radius:16px;border:2px solid var(--gold);">
+      <h3 style="color:var(--gold-bright);margin-bottom:6px;">📜 Manager Order History Log</h3>
+      <p style="font-size:12px;color:#B8B8B8;margin-bottom:12px;">All production and completed orders synced live.</p>
+      <div id="managerHistoryList" style="max-height:340px;overflow-y:auto;margin:12px 0;display:flex;flex-direction:column;gap:8px;">Loading order history...</div>
+      <button class="btn-sm btn-gold" style="width:100%;padding:10px;" onclick="var m = document.getElementById('managerHistoryModal'); if(m) m.style.display='none';">Close</button>
     </div>
   </div>
 
@@ -3601,21 +3150,21 @@
         <strong id="liveStudioHeaderTitle" style="color:#FF4D4D;font-size:15px;">📷 STUDIO SETUP</strong>
         <div style="display:flex;gap:6px;">
           <button id="btnStartLiveNow" class="btn-sm btn-gold" style="font-weight:900;background:#B30000;color:#FFF;" onclick="startBroadcastingNow()">🔴 GO LIVE NOW</button>
-          <button id="btnStopLiveHeader" class="btn-sm btn-danger" style="font-weight:900;display:none;" onclick="endManagerLiveStream()">🔴 STOP LIVE</button>
           <button class="btn-sm btn-outline-gold" style="color:#FFF;border-color:#666;" onclick="toggleFullScreenLive()">📺 Full Screen</button>
-          <button class="btn-sm btn-outline-gold" style="color:#FFF;border-color:#666;" onclick="endManagerLiveStream()">✖ Exit</button>
+          <button class="btn-sm btn-outline-gold" style="color:#FFF;border-color:#666;" onclick="endManagerLiveStream()">↩ Return</button>
         </div>
       </div>
 
       <!-- Viewfinder Video Container -->
-      <div id="liveViewfinderBox" ondblclick="toggleFullScreenLive()" title="Double tap for Full Screen" style="position:relative;width:100%;height:240px;background:#000;border-radius:14px;overflow:hidden;border:2px solid #FF3B3B;margin-bottom:10px;flex-shrink:0;cursor:pointer;">
+      <div id="liveViewfinderBox" style="position:relative;width:100%;height:240px;background:#000;border-radius:14px;overflow:hidden;border:2px solid #FF3B3B;margin-bottom:10px;flex-shrink:0;">
         <video id="managerLivePreview" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
         <canvas id="liveCanvas" style="display:none;"></canvas>
 
         <!-- Viewfinder Studio Action Bar -->
         <div id="liveViewfinderActions" style="position:absolute;bottom:10px;left:10px;display:flex;gap:8px;z-index:14;transition:opacity 0.4s ease;">
           <button type="button" id="btnToggleRec" class="btn-sm btn-gold" style="font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,0.6);" onclick="toggleLiveManualRecord()">🔴 REC</button>
-          <button type="button" class="btn-sm btn-outline-gold" style="background:rgba(0,0,0,0.7);color:#FFF;border-color:#FFF;" onclick="shareLiveStreamLink()" title="Share Live Stream">📤</button>
+          <button type="button" class="btn-sm btn-outline-gold" style="background:rgba(0,0,0,0.7);color:#FFF;border-color:#FFF;" onclick="shareLiveStreamLink()">🖥️ SHARE</button>
+          <button type="button" class="btn-sm btn-outline-gold" style="background:rgba(0,0,0,0.7);color:#FFF;border-color:#FFF;" onclick="toggleFullScreenLive()">📺 FULLSCREEN</button>
           <button type="button" id="btnStopLiveAction" class="btn-sm btn-danger" style="font-weight:900;display:none;" onclick="endManagerLiveStream()">🔴 STOP LIVE</button>
         </div>
 
