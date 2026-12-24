@@ -1031,24 +1031,6 @@
           }
         }).catch(function() {});
     }
-              var el1 = document.getElementById('managerOpenTime');
-              if (el1) el1.value = data.openTime;
-            }
-            if (data.closeTime) {
-              var el2 = document.getElementById('managerCloseTime');
-              if (el2) el2.value = data.closeTime;
-            }
-            if (data.closingSoonMins) {
-              var el3 = document.getElementById('managerClosingSoonMins');
-              if (el3) el3.value = data.closingSoonMins;
-            }
-            if (typeof data.autoSchedule === 'boolean') {
-              var el4 = document.getElementById('autoScheduleToggle');
-              if (el4) el4.checked = data.autoSchedule;
-            }
-          }
-        }).catch(function() {});
-    }
     loadStoreHoursSettings();
 
     function openStoreHoursModal() {
