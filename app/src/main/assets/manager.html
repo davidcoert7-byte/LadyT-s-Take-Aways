@@ -3038,9 +3038,14 @@
           .then(function(data) {
             if (!data) return;
             var comments = data.comments ? Object.values(data.comments) : [];
-            var viewers = data.viewers ? Object.keys(data.viewers).length : 0;
+            currentLiveViewersObj = data.viewers || {};
+            var viewers = Object.keys(currentLiveViewersObj).length;
             var countEl = document.getElementById('liveViewerCount');
             if (countEl) countEl.textContent = '👁️ ' + viewers + ' Viewers';
+            var listModal = document.getElementById('liveViewersModal');
+            if (listModal && listModal.style.display !== 'none') {
+              window.renderLiveViewersList();
+            }
 
             var chatBox = document.getElementById('managerLiveChatBox');
             if (chatBox) {
@@ -3068,6 +3073,77 @@
           }).catch(function() {});
       }, 1500);
     }
+
+    var currentLiveViewersObj = {};
+
+    window.openLiveViewersListModal = function() {
+      try {
+        var modal = document.getElementById('liveViewersModal');
+        if (modal) modal.style.display = 'flex';
+        window.renderLiveViewersList();
+      } catch (e) {}
+    };
+
+    window.closeLiveViewersListModal = function() {
+      try {
+        var modal = document.getElementById('liveViewersModal');
+        if (modal) modal.style.display = 'none';
+      } catch (e) {}
+    };
+
+    window.renderLiveViewersList = function() {
+      try {
+        var listContainer = document.getElementById('liveViewersListContainer');
+        var countHeader = document.getElementById('liveViewersListCountHeader');
+        if (!listContainer) return;
+
+        var keys = Object.keys(currentLiveViewersObj || {});
+        var now = Date.now();
+        var activeViewers = [];
+        keys.forEach(function(k) {
+          var v = currentLiveViewersObj[k];
+          if (v && typeof v === 'object') {
+            var ts = v.ts || 0;
+            if ((now - ts) < 180000 || !v.ts) {
+              activeViewers.push(v);
+            }
+          } else {
+            activeViewers.push({ name: k, phone: '', photo: '' });
+          }
+        });
+
+        if (countHeader) countHeader.textContent = '👁️ Active Live Viewers (' + activeViewers.length + ')';
+
+        if (activeViewers.length === 0) {
+          listContainer.innerHTML = '<div style="color:#B8B8B8;text-align:center;font-size:13px;padding:20px;">No viewers are actively watching the live stream right now.</div>';
+          return;
+        }
+
+        var html = '';
+        activeViewers.forEach(function(v, idx) {
+          var name = v.name || 'Anonymous Viewer';
+          var phone = v.phone || 'No phone number';
+          var photo = v.photo || '';
+          var time = v.time || 'Watching Live';
+
+          var avatarHtml = photo ? '<img src="' + photo + '" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);" />' : '<div style="width:44px;height:44px;border-radius:50%;background:#222;color:var(--gold-bright);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;border:1.5px solid var(--gold);">' + name.charAt(0).toUpperCase() + '</div>';
+
+          html += '<div style="background:#171717;border:1.5px solid #2E2818;border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px;margin-bottom:8px;box-shadow:0 4px 14px rgba(0,0,0,0.5);">' +
+            avatarHtml +
+            '<div style="flex:1;">' +
+              '<div style="font-size:15px;font-weight:800;color:#FFF;">' + name + '</div>' +
+              '<div style="font-size:12px;color:var(--gold);margin-top:2px;">📞 ' + phone + '</div>' +
+              '<div style="font-size:10px;color:#888;margin-top:2px;">⏱️ ' + time + ' · 🟢 Active Now</div>' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:4px;">' +
+              '<button class="btn-sm btn-outline-gold" style="padding:4px 8px;font-size:11px;" onclick="window.closeLiveViewersListModal(); startManagerCall(' + idx + ', \'audio\');">📞 Call</button>' +
+            '</div>' +
+          '</div>';
+        });
+
+        listContainer.innerHTML = html;
+      } catch (e) {}
+    };
 
     function spawnFloatingHeart(container, emoji) {
       if (!container) return;
@@ -3515,7 +3591,7 @@
         <div id="liveTopBadgeRow" style="position:absolute;top:10px;left:10px;background:rgba(255,0,0,0.85);color:#FFF;padding:4px 10px;border-radius:999px;font-weight:900;font-size:12px;display:flex;align-items:center;gap:6px;z-index:14;transition:opacity 0.4s ease;">
           <span id="liveStatusBadgeText">📷 Preview</span>
           <span id="liveStreamTimecode" style="display:none;color:#FFD700;font-weight:900;">🔴 LIVE 00:00</span>
-          <span id="liveViewerCount" style="display:none;">👁️ 0 Viewers</span>
+          <button type="button" id="liveViewerCount" class="btn-sm btn-gold" style="display:none;padding:2px 8px;font-size:11px;font-weight:900;cursor:pointer;" onclick="window.openLiveViewersListModal()">👁️ 0 Viewers</button>
           <span id="recStatusBadge" style="display:none;color:#FFD700;margin-left:6px;">● REC</span>
         </div>
       </div>
@@ -3532,6 +3608,23 @@
         <button class="btn-sm btn-gold" style="padding:8px 14px;" onclick="sendManagerLiveChat()">Send</button>
       </div>
 
+    </div>
+  </div>
+
+  <!-- Active Live Viewers List Modal -->
+  <div id="liveViewersModal" onclick="if(event.target===this)window.closeLiveViewersListModal()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.88); z-index:10040; justify-content:center; align-items:center; padding:16px;">
+    <div class="modal-card" onclick="event.stopPropagation()" style="max-width:440px;width:100%;max-height:85vh;overflow-y:auto;background:#1C1C1C;padding:22px;border-radius:18px;border:2.5px solid var(--gold);box-shadow:0 16px 48px rgba(0,0,0,0.95);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid #2E2818;padding-bottom:10px;">
+        <h3 id="liveViewersListCountHeader" style="color:var(--gold-bright);font-size:18px;font-weight:900;margin:0;">👁️ Active Live Viewers (0)</h3>
+        <button type="button" class="btn-sm btn-outline-gold" onclick="window.closeLiveViewersListModal()">✖ Close</button>
+      </div>
+      <p style="font-size:12px;color:#B8B8B8;margin-bottom:12px;">Real-time list of customers currently watching your live broadcast, with profile photos and phone numbers.</p>
+
+      <div id="liveViewersListContainer" style="max-height:380px;overflow-y:auto;">
+        <div style="color:#B8B8B8;text-align:center;font-size:13px;padding:16px;">Loading viewers list...</div>
+      </div>
+
+      <button type="button" class="btn-sm btn-gold" style="width:100%;padding:12px;font-weight:900;margin-top:12px;" onclick="window.closeLiveViewersListModal()">Close List</button>
     </div>
   </div>
 
