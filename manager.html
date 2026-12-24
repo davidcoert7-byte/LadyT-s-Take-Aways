@@ -885,7 +885,8 @@
     }
 
     function loadStoreStatus() {
-      fetch(DB_BASE + '/managerSettings/hours.json?t=' + Date.now(), { cache: 'no-store' })
+      try {
+        fetch(DB_BASE + '/managerSettings/hours.json?t=' + Date.now(), { cache: 'no-store' })
         .then(function(r) { return r.ok ? r.json() : null; })
         .then(function(hours) {
           if (!hours) return;
@@ -1373,7 +1374,8 @@
     }
 
     function loadOrders() {
-      var statusEl = document.getElementById('cloudSyncStatus');
+      try {
+        var statusEl = document.getElementById('cloudSyncStatus');
       var localSaved = localStorage.getItem('ladyts_local_orders_v1');
       var saved = localStorage.getItem(LOCAL_ORDERS_KEY);
       var combinedLocal = {};
@@ -1540,7 +1542,8 @@
 
     /* Reviews + Reply + Live Alert */
     function loadReviews() {
-      fetch(DB_BASE + '/reviews.json')
+      try {
+        fetch(DB_BASE + '/reviews.json')
         .then(function(r) { return r.ok ? r.json() : null; })
         .then(function(data) {
           reviewsCache = data || {};
@@ -1839,7 +1842,8 @@
     }
 
     function loadMessages() {
-      fetch(DB_BASE + '/messages.json')
+      try {
+        fetch(DB_BASE + '/messages.json')
         .then(function(r) { return r.ok ? r.json() : null; })
         .then(function(data) {
           messagesCache = data && typeof data === 'object' ? data : {};
