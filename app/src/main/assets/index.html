@@ -1248,9 +1248,21 @@
           if (!banner) return;
           if (data && data.status === 'LIVE') {
             banner.style.display = 'block';
-            var myName = (localStorage.getItem('ladyts_cust_name') || 'Viewer').trim();
+            var myName = (localStorage.getItem('ladyts_cust_name') || '').trim();
+            var myPhone = (localStorage.getItem('ladyts_cust_phone') || '').trim();
+            var myPhoto = localStorage.getItem('ladyts_cust_photo') || '';
+            if (!myName) myName = myPhone ? ('Customer ' + myPhone) : 'Viewer';
+
             fetch(DB_BASE + '/liveStream/viewers/' + encodeURIComponent(myName) + '.json', {
-              method: 'PUT', body: JSON.stringify({ ts: Date.now() })
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                name: myName,
+                phone: myPhone,
+                photo: myPhoto,
+                ts: Date.now(),
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+              })
             }).catch(function() {});
           } else {
             banner.style.display = 'none';
@@ -1786,7 +1798,7 @@
             shouldBeClosed = true;
             if (icon) icon.textContent = '🔴';
             if (title) { title.textContent = "SORRY, WE'RE CLOSED!"; title.style.color = '#FF6B6B'; }
-            if (sub) sub.textContent = 'We are currently manually closed. Please check back later.';
+            if (sub) sub.textContent = '🕒 Operating Hours: ' + openT + ' – ' + closeT;
             banner.style.background = 'linear-gradient(135deg, rgba(220,53,69,0.22), rgba(0,0,0,0.85))';
             banner.style.borderColor = '#DC3545';
             banner.style.boxShadow = '0 8px 24px rgba(220,53,69,0.3)';
