@@ -1774,20 +1774,29 @@
 
           var minsUntilOpen = openMins - currentMins;
 
-          if (currentMins < openMins) {
-            shouldBeClosed = true;
-            if (closedIcon) closedIcon.textContent = '⏳';
-            if (closedTitle) closedTitle.textContent = 'Store Opens Soon!';
-            if (closedSub) closedSub.textContent = 'We open today at ' + openT + ' (in ' + minsUntilOpen + ' minute' + (minsUntilOpen === 1 ? '' : 's') + ').';
-          } else if (currentMins >= closeMins) {
+          if (hours.forceStatus === 'OPEN') {
+            shouldBeClosed = false;
+          } else if (hours.forceStatus === 'CLOSED') {
             shouldBeClosed = true;
             if (closedIcon) closedIcon.textContent = '🔴';
             if (closedTitle) closedTitle.textContent = "Sorry, We're Closed!";
-            if (closedSub) closedSub.textContent = 'We are closed for the day. We open tomorrow at ' + openT + '.';
+            if (closedSub) closedSub.textContent = 'We are currently manually closed. Please check back later.';
           } else {
-            shouldBeClosed = false;
-            if (currentMins >= (closeMins - soonMins)) {
-              isClosingSoon = true;
+            if (currentMins < openMins) {
+              shouldBeClosed = true;
+              if (closedIcon) closedIcon.textContent = '⏳';
+              if (closedTitle) closedTitle.textContent = 'Store Opens Soon!';
+              if (closedSub) closedSub.textContent = 'We open today at ' + openT + ' (in ' + minsUntilOpen + ' minute' + (minsUntilOpen === 1 ? '' : 's') + ').';
+            } else if (currentMins >= closeMins) {
+              shouldBeClosed = true;
+              if (closedIcon) closedIcon.textContent = '🔴';
+              if (closedTitle) closedTitle.textContent = "Sorry, We're Closed!";
+              if (closedSub) closedSub.textContent = 'We are closed for the day. We open tomorrow at ' + openT + '.';
+            } else {
+              shouldBeClosed = false;
+              if (currentMins >= (closeMins - soonMins)) {
+                isClosingSoon = true;
+              }
             }
           }
 
