@@ -3178,6 +3178,8 @@
         }
       } catch (e) {}
     };
+
+    window.openStoreHoursModal = function() {
       try {
         var cached = JSON.parse(localStorage.getItem('ladyts_manager_hours_cache') || '{}');
         if (cached.openTime) { var el1 = document.getElementById('managerOpenTime'); if (el1) el1.value = cached.openTime; }
