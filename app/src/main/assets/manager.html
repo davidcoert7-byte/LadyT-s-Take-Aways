@@ -487,9 +487,9 @@
   <!-- Today's Business Summary -->
   <section class="summary-box">
     <div class="summary-card">
-      <div class="summary-top">
-        <span class="summary-title">📊 Today's Business Summary</span>
-        <button type="button" id="toggleChartBtn" class="btn-sm btn-outline-gold" onclick="toggleTopSellingChart()">📈 Top Selling Items ▼</button>
+      <div class="summary-top" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <button type="button" id="toggleChartBtn" class="btn-sm btn-outline-gold" style="flex:1;min-width:130px;" onclick="toggleTopSellingChart()">📈 Top Selling Items ▼</button>
+        <button type="button" id="storeHoursBtn" class="btn-sm btn-gold" style="font-weight:900;flex:1;min-width:150px;" onclick="window.openStoreHoursModal()">⏰ Set Business Hours</button>
       </div>
       <div class="summary-grid">
         <div class="stat-tile"><div id="statTodaySales" class="stat-val">R0.00</div><div class="stat-lbl">Today's Sales</div></div>
@@ -3113,7 +3113,95 @@
       document.removeEventListener('click', firstTapUnlock);
     });
     setInterval(function() { loadOrders(); loadReviews(); loadMessages(); }, 5000);
+
+    window.openStoreHoursModal = function() {
+      try {
+        var cached = JSON.parse(localStorage.getItem('ladyts_manager_hours_cache') || '{}');
+        if (cached.openTime) { var el1 = document.getElementById('managerOpenTime'); if (el1) el1.value = cached.openTime; }
+        if (cached.closeTime) { var el2 = document.getElementById('managerCloseTime'); if (el2) el2.value = cached.closeTime; }
+        if (cached.closingSoonMins) { var el3 = document.getElementById('managerClosingSoonMins'); if (el3) el3.value = cached.closingSoonMins; }
+        if (typeof cached.autoSchedule === 'boolean') { var el4 = document.getElementById('autoScheduleToggle'); if (el4) el4.checked = cached.autoSchedule; }
+      } catch (e) {}
+
+      fetch(DB_BASE + '/managerSettings/hours.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(data) {
+          if (data) {
+            localStorage.setItem('ladyts_manager_hours_cache', JSON.stringify(data));
+            if (data.openTime) { var el1 = document.getElementById('managerOpenTime'); if (el1) el1.value = data.openTime; }
+            if (data.closeTime) { var el2 = document.getElementById('managerCloseTime'); if (el2) el2.value = data.closeTime; }
+            if (data.closingSoonMins) { var el3 = document.getElementById('managerClosingSoonMins'); if (el3) el3.value = data.closingSoonMins; }
+            if (typeof data.autoSchedule === 'boolean') { var el4 = document.getElementById('autoScheduleToggle'); if (el4) el4.checked = data.autoSchedule; }
+          }
+        }).catch(function() {});
+
+      var modal = document.getElementById('storeHoursModal');
+      if (modal) modal.style.display = 'flex';
+    };
+
+    window.closeStoreHoursModal = function() {
+      var modal = document.getElementById('storeHoursModal');
+      if (modal) modal.style.display = 'none';
+    };
+
+    window.saveStoreHoursSettings = function() {
+      try {
+        var openT = document.getElementById('managerOpenTime').value || '08:00';
+        var closeT = document.getElementById('managerCloseTime').value || '20:00';
+        var soonMins = parseInt(document.getElementById('managerClosingSoonMins').value || '30', 10);
+        var autoSched = document.getElementById('autoScheduleToggle').checked;
+
+        var hoursPayload = {
+          openTime: openT,
+          closeTime: closeT,
+          closingSoonMins: soonMins,
+          autoSchedule: autoSched
+        };
+
+        localStorage.setItem('ladyts_manager_hours_cache', JSON.stringify(hoursPayload));
+
+        fetch(DB_BASE + '/managerSettings/hours.json', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(hoursPayload)
+        }).then(function() {
+          alert('⏰ Operating hours saved & synced successfully!');
+          window.closeStoreHoursModal();
+        }).catch(function(err) {
+          alert('Failed to save hours: ' + err.message);
+        });
+      } catch (e) {
+        alert('Error saving hours: ' + e.message);
+      }
+    };
   </script>
+
+  <!-- Store Hours & Schedule Settings Modal -->
+  <div id="storeHoursModal" onclick="if(event.target===this)window.closeStoreHoursModal()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.88); z-index:10030; justify-content:center; align-items:center; padding:16px;">
+    <div class="modal-card" onclick="event.stopPropagation()" style="max-width:420px;width:100%;background:#1C1C1C;padding:24px;border-radius:18px;border:2.5px solid var(--gold);box-shadow:0 16px 48px rgba(0,0,0,0.9);">
+      <h3 style="color:var(--gold-bright);font-size:20px;font-weight:900;margin-bottom:12px;text-align:center;">⏰ Set Operating &amp; Closing Times</h3>
+      <p style="font-size:13px;color:#B8B8B8;margin-bottom:14px;text-align:center;">Configure store opening and closing times, and the "Closing Soon" notification window.</p>
+
+      <label style="font-size:12px;color:var(--gold);display:block;margin-bottom:4px;font-weight:700;">Opening Time:</label>
+      <input type="time" id="managerOpenTime" value="08:00" style="width:100%;padding:10px;background:#0D0D0D;color:#FFF;border:1.5px solid var(--gold);border-radius:8px;margin-bottom:10px;font-size:15px;" />
+
+      <label style="font-size:12px;color:var(--gold);display:block;margin-bottom:4px;font-weight:700;">Closing Time:</label>
+      <input type="time" id="managerCloseTime" value="20:00" style="width:100%;padding:10px;background:#0D0D0D;color:#FFF;border:1.5px solid var(--gold);border-radius:8px;margin-bottom:10px;font-size:15px;" />
+
+      <label style="font-size:12px;color:var(--gold);display:block;margin-bottom:4px;font-weight:700;">Show "Closing Soon" Warning (Minutes before closing):</label>
+      <input type="number" id="managerClosingSoonMins" value="30" min="5" max="120" style="width:100%;padding:10px;background:#0D0D0D;color:#FFF;border:1.5px solid var(--gold);border-radius:8px;margin-bottom:14px;font-size:15px;" />
+
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:16px;">
+        <input type="checkbox" id="autoScheduleToggle" style="accent-color:var(--gold);width:18px;height:18px;" />
+        <label for="autoScheduleToggle" style="font-size:13px;color:#FFF;cursor:pointer;font-weight:700;">Enable Automatic Schedule (Open/Close by Time)</label>
+      </div>
+
+      <div style="display:flex;gap:8px;">
+        <button class="btn-sm btn-gold" style="flex:1;padding:12px;font-weight:900;" onclick="window.saveStoreHoursSettings()">💾 Save &amp; Sync</button>
+        <button class="btn-sm btn-outline-gold" style="flex:1;padding:12px;" onclick="window.closeStoreHoursModal()">Close</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Manager Order History Modal -->
   <div id="managerHistoryModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:10000; justify-content:center; align-items:center; padding:16px;">
