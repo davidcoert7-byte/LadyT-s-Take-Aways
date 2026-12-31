@@ -1795,6 +1795,9 @@
 
     var isStoreClosed = false;
     function checkCustomerBusinessStatus() {
+      if (activeLiveOrderStatus && typeof renderActiveOrderStatusBanner === 'function' && renderActiveOrderStatusBanner()) {
+        return;
+      }
       fetch(DB_BASE + '/managerSettings/hours.json?t=' + Date.now(), { cache: 'no-store' })
         .then(function(r) { return r.ok ? r.json() : null; })
         .then(function(hours) {
@@ -3067,6 +3070,18 @@
 
       openProfileModal(false);
     }
+
+    try {
+      var startupOrderNum = localStorage.getItem('ladyts_current_active_ordernum');
+      if (startupOrderNum) {
+        var startupStatus = localStorage.getItem('ladyts_order_status_' + startupOrderNum);
+        if (startupStatus && startupStatus !== 'DONE' && startupStatus !== 'COMPLETED') {
+          activeLiveOrderStatus = startupStatus;
+          activeLiveOrderNo = startupOrderNum;
+          setTimeout(function() { renderActiveOrderStatusBanner(); }, 150);
+        }
+      }
+    } catch (e) {}
 
     checkFirstLogin();
     window.addEventListener('DOMContentLoaded', checkFirstLogin);
