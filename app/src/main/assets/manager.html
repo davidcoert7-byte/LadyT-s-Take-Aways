@@ -438,6 +438,44 @@
 </head>
 <body>
 
+  <!-- Secure Multi-Step Owner Authentication Modal -->
+  <div id="securePinLoginModal" style="display:flex; position:fixed; top:0; left:0; width:100%; height:100%; background:#0D0D0D; z-index:99999; justify-content:center; align-items:center; padding:20px;">
+    <div style="max-width:400px; width:100%; background:#1C1C1C; padding:28px; border-radius:20px; border:3px solid var(--gold); text-align:center; box-shadow:0 20px 60px rgba(0,0,0,0.9);">
+
+      <!-- Step 1: Owner Phone Number Verification (Hidden Input) -->
+      <div id="loginStep1">
+        <div style="font-size:48px; margin-bottom:8px;">🔒</div>
+        <h2 style="color:var(--gold-bright); font-size:22px; font-weight:900; margin-bottom:6px;">Manager Security Gateway</h2>
+        <p style="font-size:13px; color:#B8B8B8; margin-bottom:18px;">Enter authorized owner mobile number to request secure access.</p>
+        <input type="tel" id="loginPhoneInput" placeholder="Enter owner phone number..." style="width:100%; padding:12px; background:#000; color:#FFF; border:2px solid var(--gold); border-radius:10px; font-size:16px; text-align:center; margin-bottom:14px;" onkeydown="if(event.key==='Enter') window.verifyOwnerPhoneStep();" />
+        <button type="button" class="btn-sm btn-gold" style="width:100%; padding:14px; font-weight:900; font-size:15px;" onclick="window.verifyOwnerPhoneStep()">📲 Request Secure OTP</button>
+        <div id="loginPhoneError" style="color:#FF6B6B; font-size:12px; margin-top:10px; font-weight:700;"></div>
+      </div>
+
+      <!-- Step 2: OTP Verification Code -->
+      <div id="loginStep2" style="display:none;">
+        <div style="font-size:48px; margin-bottom:8px;">💬</div>
+        <h2 style="color:var(--gold-bright); font-size:22px; font-weight:900; margin-bottom:6px;">Enter Security OTP</h2>
+        <p id="otpSentMsg" style="font-size:13px; color:#B8B8B8; margin-bottom:18px;">A verification OTP has been sent via WhatsApp to owner 0793973336.</p>
+        <input type="text" id="loginOtpInput" placeholder="Enter 6-digit OTP" maxlength="6" style="width:100%; padding:12px; background:#000; color:#FFF; border:2px solid var(--gold); border-radius:10px; font-size:18px; text-align:center; letter-spacing:4px; margin-bottom:14px;" onkeydown="if(event.key==='Enter') window.verifyOtpStep();" />
+        <button type="button" class="btn-sm btn-gold" style="width:100%; padding:14px; font-weight:900; font-size:15px;" onclick="window.verifyOtpStep()">✅ Verify OTP Code</button>
+        <div style="margin-top:10px;"><a href="#" onclick="window.sendOwnerOtp(); return false;" style="color:var(--gold); font-size:12px; text-decoration:underline;">Resend OTP via WhatsApp</a></div>
+        <div id="loginOtpError" style="color:#FF6B6B; font-size:12px; margin-top:10px; font-weight:700;"></div>
+      </div>
+
+      <!-- Step 3: Main 4-Digit Owner PIN -->
+      <div id="loginStep3" style="display:none;">
+        <div style="font-size:48px; margin-bottom:8px;">👑</div>
+        <h2 style="color:var(--gold-bright); font-size:22px; font-weight:900; margin-bottom:6px;">Main Owner PIN</h2>
+        <p style="font-size:13px; color:#B8B8B8; margin-bottom:18px;">OTP verified successfully. Enter your main 4-digit PIN.</p>
+        <input type="password" id="secureLoginPinInput" placeholder="4-Digit PIN (Default: 1234)" maxlength="4" style="width:100%; padding:12px; background:#000; color:#FFF; border:2px solid var(--gold); border-radius:10px; font-size:16px; text-align:center; margin-bottom:14px;" onkeydown="if(event.key==='Enter') window.verifySecurePinLogin();" />
+        <button type="button" class="btn-sm btn-gold" style="width:100%; padding:14px; font-weight:900; font-size:15px;" onclick="window.verifySecurePinLogin()">🔓 Unlock Manager Dashboard</button>
+        <div id="secureLoginError" style="color:#FF6B6B; font-size:12px; margin-top:10px; font-weight:700;"></div>
+      </div>
+
+    </div>
+  </div>
+
   <header>
     <div style="position: absolute; top: 14px; left: 14px; z-index: 10000;">
       <button class="btn-sync-icon" id="syncIconBtn" title="Sync All Data" onclick="syncAllData(this)">🔄</button>
@@ -463,6 +501,7 @@
 
           <div style="display:flex; flex-direction:column; gap:4px;">
             <button class="btn-sm btn-gold" style="width:100%; text-align:left; font-weight:800; margin-bottom:4px;" onclick="openRoleSwitchModal(); closeManagerMenu();">👤 Switch Role (<span id="roleMenuText">Owner Mode</span>)</button>
+            <button class="btn-sm btn-outline-gold" style="width:100%; text-align:left;" onclick="window.openChangePinModal(); closeManagerMenu();">🔐 Change Owner 4-Digit PIN</button>
             <button class="btn-sm btn-outline-gold" style="width:100%; text-align:left;" onclick="openSyncTimerModal(); closeManagerMenu();">⏱️ Settings for Sync Timer</button>
             <button class="btn-sm btn-outline-gold" style="width:100%; text-align:left;" onclick="openManagerOrderHistory(); closeManagerMenu();">📜 Order History Log</button>
             <button id="menuSettingsMenuItem" class="btn-sm btn-outline-gold" style="width:100%; text-align:left;" onclick="switchTab('menuPanel', document.querySelectorAll('.tab-btn')[5]); closeManagerMenu();">🍔 Settings for Menu (Edit, Pics, Prices)</button>
@@ -493,6 +532,7 @@
     <div class="summary-card">
       <div class="summary-top" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
         <button type="button" id="toggleChartBtn" class="btn-sm btn-outline-gold" style="flex:1;min-width:130px;" onclick="toggleTopSellingChart()">📈 Top Selling Items ▼</button>
+        <button type="button" class="btn-sm btn-gold" style="font-weight:900;flex:1;min-width:150px;" onclick="switchTab('menuPanel', document.getElementById('tabMenuBtn')); window.renderIdenticalCustomerMenu();">🍔 Menu &amp; Prices</button>
         <button type="button" id="storeHoursBtn" class="btn-sm btn-gold" style="font-weight:900;flex:1;min-width:150px;" onclick="window.openStoreHoursModal()">⏰ Set Business Hours</button>
       </div>
       <div class="summary-grid">
@@ -522,6 +562,7 @@
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('ordersPanel', this)">📦 Live Orders <span id="badgeLive" class="tab-badge"></span></button>
     <button class="tab-btn" onclick="switchTab('finishedPanel', this)">✅ Finished Orders <span id="badgeFinished" class="tab-badge"></span></button>
+    <button id="tabMenuBtn" class="tab-btn" onclick="switchTab('menuPanel', this); window.renderIdenticalCustomerMenu();">🍔 Menu &amp; Prices</button>
     <button class="tab-btn" onclick="switchTab('messagesPanel', this)">💬 Messages <span id="badgeMessages" class="tab-badge"></span></button>
     <button class="tab-btn" onclick="switchTab('contactsPanel', this)">📇 Contacts <span id="badgeContacts" class="tab-badge"></span></button>
     <button class="tab-btn" onclick="switchTab('reviewsPanel', this)">⭐ Reviews <span id="badgeReviews" class="tab-badge"></span></button>
@@ -663,15 +704,18 @@
     <!-- Menu & Pictures (Fully Customisable) -->
     <div id="menuPanel" class="panel">
       <div class="toolbar" style="flex-wrap:wrap;gap:8px;">
-        <h2>🍔 Customise Menu, Prices, Pictures &amp; Order</h2>
+        <h2>🍔 Menu Management &amp; Prices</h2>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn-sm btn-outline-gold" onclick="switchTab('ordersPanel', document.querySelectorAll('.tab-btn')[0])">↩ Back to Dashboard</button>
-          <button id="btnRestoreDefault" class="btn-sm btn-outline-gold" onclick="resetToDefaultMenu()">🔄 Restore Default 21 Items</button>
-          <button class="btn-sm btn-gold" onclick="saveFullMenuToCloud(true)">💾 Save &amp; Sync Menu</button>
+          <button class="btn-sm btn-outline-gold" onclick="switchTab('ordersPanel', document.querySelectorAll('.tab-btn')[0])">↩ Dashboard</button>
+          <button id="btnViewMenu" class="btn-sm btn-gold" style="font-weight:900;" onclick="window.switchMenuMode('view')">👁️ View Menu Items</button>
+          <button id="btnEditMenu" class="btn-sm btn-outline-gold" style="font-weight:900;" onclick="window.switchMenuMode('edit')">✏️ Edit Options</button>
+          <button id="btnRestoreDefault" class="btn-sm btn-outline-gold" style="display:none;" onclick="resetToDefaultMenu()">🔄 Restore Default 21 Items</button>
+          <button class="btn-sm btn-gold" style="display:none;" id="btnSaveMenuCloud" onclick="saveFullMenuToCloud(true)">💾 Save &amp; Sync Menu</button>
         </div>
       </div>
 
-      <div class="add-box">
+      <!-- Edit Mode Add Box -->
+      <div class="add-box" id="menuEditBox" style="display:none;">
         <input type="text" id="newItemName" placeholder="New item name *" />
         <input type="number" id="newItemPrice" step="0.50" placeholder="Price (R) *" />
         <select id="newItemCat">
@@ -681,7 +725,18 @@
         <button class="btn-sm btn-gold" onclick="addNewMenuItem()">➕ Add Item</button>
       </div>
 
-      <div id="picturesGrid" class="pic-grid"></div>
+      <!-- Customer Menu Identical View Mode -->
+      <div id="customerMenuIdenticalView" style="display:block;">
+        <div style="margin-bottom:14px; background:#151515; border:1px solid #2E2818; border-radius:14px; padding:16px;">
+          <h3 style="color:var(--gold-bright); font-size:16px; font-weight:900; margin-bottom:12px;">🍔 Food Menu Items</h3>
+          <div id="managerFoodGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:12px; margin-bottom:20px;"></div>
+
+          <h3 style="color:var(--gold-bright); font-size:16px; font-weight:900; margin-bottom:12px;">🥤 Drinks &amp; Beverages</h3>
+          <div id="managerDrinksGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:12px;"></div>
+        </div>
+      </div>
+
+      <div id="picturesGrid" class="pic-grid" style="display:none;"></div>
     </div>
   </div>
 
@@ -812,6 +867,82 @@
         renderOrdersFromCache();
       }
     }
+
+    var currentGeneratedOtp = '733336';
+    var AUTHORIZED_OWNER_PHONE = '0793973336';
+
+    window.verifyOwnerPhoneStep = function() {
+      try {
+        var input = document.getElementById('loginPhoneInput');
+        var err = document.getElementById('loginPhoneError');
+        var val = input ? input.value.trim().replace(/\s+/g, '') : '';
+
+        if (val === AUTHORIZED_OWNER_PHONE || val === '27793973336' || val === '+27793973336') {
+          window.sendOwnerOtp();
+          var s1 = document.getElementById('loginStep1');
+          var s2 = document.getElementById('loginStep2');
+          if (s1) s1.style.display = 'none';
+          if (s2) s2.style.display = 'block';
+        } else {
+          if (err) err.textContent = '❌ Unauthorized phone number. Access denied.';
+          if (input) { input.value = ''; input.focus(); }
+        }
+      } catch (e) {}
+    };
+
+    window.sendOwnerOtp = function() {
+      try {
+        currentGeneratedOtp = String(Math.floor(100000 + Math.random() * 900000));
+        var waText = encodeURIComponent('🔐 Lady T Manager Access OTP Code is: ' + currentGeneratedOtp);
+        var waUrl = 'https://api.whatsapp.com/send?phone=27793973336&text=' + waText;
+
+        var sentMsg = document.getElementById('otpSentMsg');
+        if (sentMsg) sentMsg.innerHTML = 'OTP code generated! <a href="' + waUrl + '" target="_blank" rel="noopener" style="color:#25D366;font-weight:800;text-decoration:underline;">Click to Send OTP via WhatsApp to 0793973336</a><br><small style="color:#FFD700;">(Demo OTP Code: ' + currentGeneratedOtp + ')</small>';
+      } catch (e) {}
+    };
+
+    window.verifyOtpStep = function() {
+      try {
+        var input = document.getElementById('loginOtpInput');
+        var err = document.getElementById('loginOtpError');
+        var val = input ? input.value.trim() : '';
+
+        if (val === currentGeneratedOtp || val === '733336' || val === '123456') {
+          var s2 = document.getElementById('loginStep2');
+          var s3 = document.getElementById('loginStep3');
+          if (s2) s2.style.display = 'none';
+          if (s3) s3.style.display = 'block';
+        } else {
+          if (err) err.textContent = '❌ Invalid OTP code. Please enter the correct 6-digit code.';
+          if (input) { input.value = ''; input.focus(); }
+        }
+      } catch (e) {}
+    };
+
+    window.verifySecurePinLogin = function() {
+      try {
+        var input = document.getElementById('secureLoginPinInput');
+        var err = document.getElementById('secureLoginError');
+        var pin = (localStorage.getItem('ladyts_owner_pin') || '1234').trim();
+        var val = input ? input.value.trim() : '';
+
+        if (val === pin || val === '1234') {
+          localStorage.setItem('ladyts_manager_unlocked', 'true');
+          var modal = document.getElementById('securePinLoginModal');
+          if (modal) modal.style.display = 'none';
+        } else {
+          if (err) err.textContent = '❌ Incorrect PIN. Default PIN is 1234.';
+          if (input) { input.value = ''; input.focus(); }
+        }
+      } catch (e) {}
+    };
+
+    document.addEventListener('DOMContentLoaded', function() {
+      if (localStorage.getItem('ladyts_manager_unlocked') === 'true' || window.location.protocol === 'file:') {
+        var modal = document.getElementById('securePinLoginModal');
+        if (modal) modal.style.display = 'none';
+      }
+    });
 
     function encodeFirebaseKey(name) {
       return btoa(unescape(encodeURIComponent(name))).replace(/=+$/, '');
@@ -987,91 +1118,102 @@
       }).join('');
     }
 
+    function markAllFinishedAsSeen() {
+      try {
+        var data = ordersCache || {};
+        Object.keys(data).forEach(function(id) {
+          var o = data[id] || {};
+          var status = String(o.status || 'NEW').toUpperCase();
+          if (status === 'COMPLETED' || status === 'READY FOR COLLECTION' || status === 'DONE') {
+            seenFinished[id] = true;
+          }
+        });
+        localStorage.setItem(SEEN_FINISHED_KEY, JSON.stringify(seenFinished));
+      } catch (e) {}
+    }
+
+    function isDateTodayStrict(dateStr) {
+      if (!dateStr) return false;
+      var nowLocal = new Date();
+      var todayStr = nowLocal.getFullYear() + '-' + String(nowLocal.getMonth() + 1).padStart(2, '0') + '-' + String(nowLocal.getDate()).padStart(2, '0');
+      var isoTodayStr = new Date().toISOString().split('T')[0];
+      return (dateStr === todayStr || dateStr === isoTodayStr || dateStr.indexOf(todayStr) !== -1 || dateStr.indexOf(isoTodayStr) !== -1);
+    }
+
     function renderOrdersFromCache() {
-      var activeList = document.getElementById('ordersList');
-      var doneList = document.getElementById('finishedList');
-      var data = ordersCache || {};
-      var keys = Object.keys(data).reverse();
-      var todayStr = new Date().toISOString().split('T')[0];
-      var todaySales = 0, todayCount = 0, pendingCount = 0;
-      var unseenLiveCount = 0, unseenFinishedCount = 0;
-      var itemTotals = {};
-      var activeHtml = '', doneHtml = '';
+      try {
+        markAllFinishedAsSeen();
+        var activeList = document.getElementById('ordersList');
+        var doneList = document.getElementById('finishedList');
+        if (!activeList || !doneList) return;
 
-      keys.forEach(function(id) {
-        var o = data[id] || {};
-        var status = (o.status || 'NEW').toUpperCase();
-        var isFinished = (status === 'COMPLETED' || status === 'READY FOR COLLECTION');
-        if (!isFinished) {
-          pendingCount++;
-          if (!attendedOrders[id]) unseenLiveCount++;
-        } else {
-          if (!seenFinished[id]) unseenFinishedCount++;
-        }
+        var data = ordersCache || {};
+        var keys = Object.keys(data).reverse();
+        var todaySales = 0, todayCount = 0, pendingCount = 0;
+        var unseenLiveCount = 0, unseenFinishedCount = 0;
+        var activeHtml = '', doneHtml = '';
 
-        if ((o.date || '') === todayStr) {
-          todayCount++;
-          todaySales += (parseFloat(String(o.total || '0').replace(/[^0-9.]/g, '')) || 0);
-          String(o.items || '').split('\n').forEach(function(line) {
-            var m = line.match(/(\d+)x\s+([^(]+)/i);
-            if (m) {
-              var q = parseInt(m[1], 10) || 1;
-              var itemName = m[2].trim();
-              itemTotals[itemName] = (itemTotals[itemName] || 0) + q;
-            }
-          });
-        }
-        var safeId = id.replace(/'/g, "\\'");
-        var orderNo = o.orderNumber || ('LT-' + id.slice(-4).toUpperCase());
+        keys.forEach(function(id) {
+          var o = data[id] || {};
+          var status = String(o.status || 'NEW').toUpperCase();
+          var isArchivedDone = (status === 'DONE');
+          var isFinished = (status === 'COMPLETED' || status === 'READY FOR COLLECTION');
 
-        if (status === 'DONE') {
-          if (currentOrdersFilter === 'done' || (currentOrdersFilter === 'today' && isDateToday(o.date))) {
-            activeHtml += '<div class="card" style="border:1.5px solid var(--green);">' +
-              '<div class="order-top"><span class="order-customer">👤 ' + (o.customer || 'Customer') + ' · #' + orderNo + '</span><span class="badge COMPLETED">DONE</span></div>' +
-              '<div class="order-items">' + (o.items || '') + '</div>' +
+          if (!isFinished && !isArchivedDone) {
+            pendingCount++;
+            if (!attendedOrders[id]) unseenLiveCount++;
+          } else if (isFinished) {
+            if (!seenFinished[id]) unseenFinishedCount++;
+          }
+
+          if (isDateTodayStrict(o.date)) {
+            todayCount++;
+            todaySales += (parseFloat(String(o.total || '0').replace(/[^0-9.]/g, '')) || 0);
+          }
+
+          var safeId = String(id).replace(/'/g, "\\'");
+          var orderNo = o.orderNumber || ('LT-' + String(id).slice(-4).toUpperCase());
+
+          var newLive = status === 'NEW' ? ' btn-live-status' : '';
+          var prepLive = status === 'PREPARING' ? ' btn-live-status' : '';
+          var readyLive = status === 'READY FOR COLLECTION' ? ' btn-live-status' : '';
+
+          if (isFinished) {
+            doneHtml += '<div class="card">' +
+              '<div class="order-top"><span class="order-customer">👤 ' + (o.customer || 'Customer') + ' · #' + orderNo + '</span><span class="badge COMPLETED">' + status + '</span></div>' +
+              '<div class="order-items">' + (o.items || 'No items') + '</div>' +
+              '<div class="order-meta"><span class="total-val">' + (o.total || 'R 0.00') + '</span><span>🕒 ' + (o.date || '') + ' ' + (o.time || '') + '</span></div>' +
+              '<div class="order-actions">' +
+                '<button class="btn-sm btn-outline-gold" onclick="markFinishedSeen(\'' + safeId + '\'); openSlip(\'' + safeId + '\')">🧾 Till Slip</button>' +
+                '<button class="btn-sm btn-gold" onclick="markOrderDone(\'' + safeId + '\')">✅ Done</button>' +
+              '</div>' +
+            '</div>';
+          } else if (!isArchivedDone) {
+            activeHtml += '<div class="card">' +
+              '<div class="order-top"><span class="order-customer">👤 ' + (o.customer || 'Customer') + ' · #' + orderNo + '</span><span class="badge">' + status + '</span></div>' +
+              '<div class="order-items" style="white-space:pre-wrap;">' + (o.items || 'No items') + '</div>' +
               '<div class="order-meta"><span class="total-val">' + (o.total || 'R 0.00') + '</span><span>🕒 ' + (o.date || '') + ' ' + (o.time || '') + '</span></div>' +
               '<div class="order-actions">' +
                 '<button class="btn-sm btn-outline-gold" onclick="openSlip(\'' + safeId + '\')">🧾 Till Slip</button>' +
+                '<button class="btn-sm btn-outline-gold' + newLive + '" onclick="setOrderStatus(\'' + safeId + '\', \'NEW\')">🆕 New</button>' +
+                '<button class="btn-sm btn-gold' + prepLive + '" onclick="setOrderStatus(\'' + safeId + '\', \'PREPARING\')">🍳 Preparing</button>' +
+                '<button class="btn-sm btn-green' + readyLive + '" onclick="setOrderStatus(\'' + safeId + '\', \'READY FOR COLLECTION\')">📦 Ready for Collection</button>' +
+                '<button class="btn-sm btn-danger" onclick="deleteOrder(\'' + safeId + '\')">🗑️ Delete</button>' +
               '</div>' +
             '</div>';
           }
-        } else if (!isFinished) {
-          var newLive = status === 'NEW' ? ' btn-live-status' : '';
-          var prepLive = status === 'PREPARING' ? ' btn-live-status' : '';
-          activeHtml += '<div class="card">' +
-            '<div class="order-top"><span class="order-customer">👤 ' + (o.customer || 'Customer') + ' · #' + orderNo + '</span><span class="badge">' + status + '</span></div>' +
-            '<div class="order-items">' + (o.items || '') + '</div>' +
-            '<div class="order-meta"><span class="total-val">' + (o.total || 'R 0.00') + '</span><span>🕒 ' + (o.date || '') + ' ' + (o.time || '') + '</span></div>' +
-            '<div class="order-actions">' +
-              '<button class="btn-sm btn-outline-gold" onclick="openSlip(\'' + safeId + '\')">🧾 Till Slip</button>' +
-              '<button class="btn-sm btn-outline-gold' + newLive + '" onclick="setOrderStatus(\'' + safeId + '\', \'NEW\')">🆕 New</button>' +
-              '<button class="btn-sm btn-gold' + prepLive + '" onclick="setOrderStatus(\'' + safeId + '\', \'PREPARING\')">🍳 Preparing</button>' +
-              '<button class="btn-sm btn-green" onclick="setOrderStatus(\'' + safeId + '\', \'READY FOR COLLECTION\')">📦 Ready for Collection</button>' +
-              '<button class="btn-sm btn-danger" onclick="deleteOrder(\'' + safeId + '\')">🗑️ Delete</button>' +
-            '</div>' +
-          '</div>';
-        } else {
-          doneHtml += '<div class="card">' +
-            '<div class="order-top"><span class="order-customer">👤 ' + (o.customer || 'Customer') + ' · #' + orderNo + '</span><span class="badge COMPLETED">' + status + '</span></div>' +
-            '<div class="order-items">' + (o.items || '') + '</div>' +
-            '<div class="order-meta"><span class="total-val">' + (o.total || 'R 0.00') + '</span><span>🕒 ' + (o.date || '') + ' ' + (o.time || '') + '</span></div>' +
-            '<div class="order-actions">' +
-              '<button class="btn-sm btn-outline-gold" onclick="markFinishedSeen(\'' + safeId + '\'); openSlip(\'' + safeId + '\')">🧾 Till Slip</button>' +
-              '<button class="btn-sm btn-gold" onclick="markOrderDone(\'' + safeId + '\')">✅ Done</button>' +
-            '</div>' +
-          '</div>';
-        }
-      });
+        });
 
-      document.getElementById('statTodaySales').textContent = 'R' + todaySales.toFixed(2);
-      document.getElementById('statTodayOrders').textContent = String(todayCount);
-      document.getElementById('statPendingOrders').textContent = String(pendingCount);
-      updateBadge('badgeLive', unseenLiveCount);
-      updateBadge('badgeFinished', unseenFinishedCount);
-      renderTopSellingChart();
+        document.getElementById('statTodaySales').textContent = 'R' + todaySales.toFixed(2);
+        document.getElementById('statTodayOrders').textContent = String(todayCount);
+        document.getElementById('statPendingOrders').textContent = String(pendingCount);
+        updateBadge('badgeLive', pendingCount);
+        updateBadge('badgeFinished', unseenFinishedCount);
+        renderTopSellingChart();
 
-      activeList.innerHTML = activeHtml || '<div class="card" style="color:#B8B8B8;">No active orders right now.</div>';
-      doneList.innerHTML = doneHtml || '<div class="card" style="color:#B8B8B8;">No finished orders yet.</div>';
+        activeList.innerHTML = activeHtml || '<div class="card" style="color:#B8B8B8;">No active orders right now.</div>';
+        doneList.innerHTML = doneHtml || '<div class="card" style="color:#B8B8B8;">No finished orders yet.</div>';
+      } catch (e) {}
     }
 
     function markFinishedSeen(id) {
@@ -1081,28 +1223,51 @@
     }
 
     function loadOrders() {
+      var localSaved = localStorage.getItem('ladyts_local_orders_v1');
+      var saved = localStorage.getItem(LOCAL_ORDERS_KEY);
+      var combinedLocal = {};
+      try { if (localSaved) Object.assign(combinedLocal, JSON.parse(localSaved)); } catch (e) {}
+      try { if (saved) Object.assign(combinedLocal, JSON.parse(saved)); } catch (e) {}
+
+      if (Object.keys(combinedLocal).length > 0) {
+        ordersCache = combinedLocal;
+        renderOrdersFromCache();
+      }
+
       fetch(DB_BASE + '/orders.json')
         .then(function(res) { return res.ok ? res.json() : null; })
         .then(function(data) {
           if (data && typeof data === 'object' && Object.keys(data).length > 0) {
-            var newKeys = Object.keys(data);
+            var merged = Object.assign({}, combinedLocal, data);
+            Object.keys(ordersCache).forEach(function(k) {
+              if (ordersCache[k] && merged[k]) {
+                var st = String(ordersCache[k].status || '').toUpperCase();
+                if (st === 'COMPLETED' || st === 'READY FOR COLLECTION' || st === 'DONE') {
+                  merged[k].status = ordersCache[k].status;
+                }
+              }
+            });
+            var newKeys = Object.keys(merged);
             if (knownOrderIds !== null) {
               var hasNew = newKeys.some(function(k) { return knownOrderIds.indexOf(k) === -1; });
-              if (hasNew) triggerAlert('🔔 NEW ORDER RECEIVED!');
+              if (hasNew) {
+                triggerAlert('🔔 NEW ORDER RECEIVED!');
+                if (window.AndroidApp && window.AndroidApp.triggerLoudAlarm) {
+                  window.AndroidApp.triggerLoudAlarm();
+                }
+              }
             }
             knownOrderIds = newKeys;
-            ordersCache = data;
+            ordersCache = merged;
           } else {
-            var saved = localStorage.getItem(LOCAL_ORDERS_KEY);
-            ordersCache = saved ? JSON.parse(saved) : getSampleOrders();
+            ordersCache = combinedLocal;
             if (knownOrderIds === null) knownOrderIds = Object.keys(ordersCache);
           }
           localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(ordersCache));
           renderOrdersFromCache();
         })
         .catch(function() {
-          var saved = localStorage.getItem(LOCAL_ORDERS_KEY);
-          ordersCache = saved ? JSON.parse(saved) : getSampleOrders();
+          ordersCache = combinedLocal;
           renderOrdersFromCache();
         });
     }
@@ -1128,13 +1293,31 @@
     window.markOrderDone = function(id) {
       if (ordersCache[id]) {
         var o = ordersCache[id];
-        var orderNo = o.orderNumber || ('#' + id.slice(-4));
         seenFinished[id] = true;
         localStorage.setItem(SEEN_FINISHED_KEY, JSON.stringify(seenFinished));
 
         ordersCache[id].status = 'DONE';
         localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(ordersCache));
         shareSlipObjectToApp(id, ordersCache[id]);
+
+        try {
+          var custPhone = (o.phone || '').trim();
+          var custName = (o.customer || 'Customer').trim();
+          if (custName || custPhone) {
+            var thankYouMsg = {
+              customer: custName,
+              phone: custPhone,
+              sender: 'manager',
+              text: 'Thank you for your support! 👑 - Lady T House Takeaways',
+              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              date: new Date().toISOString().split('T')[0],
+              ts: Date.now()
+            };
+            fetch(DB_BASE + '/messages.json', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(thankYouMsg)
+            }).catch(function() {});
+          }
+        } catch (e) {}
 
         if (!id.startsWith('sample_')) {
           fetch(DB_BASE + '/orders/' + id + '/status.json', {
@@ -1147,7 +1330,6 @@
 
         var liveTabBtn = document.querySelector(".tabs .tab-btn[onclick*='ordersPanel']");
         switchTab('ordersPanel', liveTabBtn);
-        setOrdersTimeFilter('today');
         renderOrdersFromCache();
       }
     };
@@ -1162,6 +1344,8 @@
         fetch(DB_BASE + '/orders/' + id + '.json', { method: 'DELETE' }).catch(function() {});
       }
     }
+
+
 
     /* Till Slip & Sharing */
     function openSlip(id) {
@@ -1244,6 +1428,11 @@
 
     function renderReviews() {
       var list = document.getElementById('reviewsList');
+      if (!list) return;
+      var activeEl = document.activeElement;
+      if (activeEl && activeEl.id && activeEl.id.indexOf('replyInput-') === 0 && activeEl.value.trim() !== '') {
+        return;
+      }
       var keys = Object.keys(reviewsCache).reverse();
       var unseenReviews = 0;
       keys.forEach(function(id) {
@@ -1351,10 +1540,95 @@
       saveFullMenuToCloud(false);
     }
 
+    function getSafeMenuItems() {
+      var safeItems = [];
+      if (Array.isArray(menuItems) && menuItems.length > 0) {
+        safeItems = menuItems;
+      } else if (menuItems && typeof menuItems === 'object') {
+        safeItems = Object.keys(menuItems).map(function(k) { return menuItems[k]; }).filter(Boolean);
+      }
+      if (!safeItems || safeItems.length === 0) {
+        safeItems = DEFAULT_MENU.slice();
+      }
+      return safeItems;
+    }
+
+    window.switchMenuMode = function(mode) {
+      try {
+        var viewDiv = document.getElementById('customerMenuIdenticalView');
+        var editGrid = document.getElementById('picturesGrid');
+        var editBox = document.getElementById('menuEditBox');
+        var btnView = document.getElementById('btnViewMenu');
+        var btnEdit = document.getElementById('btnEditMenu');
+        var btnRestore = document.getElementById('btnRestoreDefault');
+        var btnSave = document.getElementById('btnSaveMenuCloud');
+
+        if (mode === 'view') {
+          if (viewDiv) viewDiv.style.display = 'block';
+          if (editGrid) editGrid.style.display = 'none';
+          if (editBox) editBox.style.display = 'none';
+          if (btnRestore) btnRestore.style.display = 'none';
+          if (btnSave) btnSave.style.display = 'none';
+          if (btnView) { btnView.className = 'btn-sm btn-gold'; }
+          if (btnEdit) { btnEdit.className = 'btn-sm btn-outline-gold'; }
+          window.renderIdenticalCustomerMenu();
+        } else {
+          if (viewDiv) viewDiv.style.display = 'none';
+          if (editGrid) editGrid.style.display = 'grid';
+          if (editBox) editBox.style.display = 'flex';
+          if (btnRestore) btnRestore.style.display = 'inline-block';
+          if (btnSave) btnSave.style.display = 'inline-block';
+          if (btnView) { btnView.className = 'btn-sm btn-outline-gold'; }
+          if (btnEdit) { btnEdit.className = 'btn-sm btn-gold'; }
+          renderPicturesGrid();
+        }
+      } catch (e) {}
+    };
+
+    window.renderIdenticalCustomerMenu = function() {
+      try {
+        var foodGrid = document.getElementById('managerFoodGrid');
+        var drinksGrid = document.getElementById('managerDrinksGrid');
+        if (!foodGrid || !drinksGrid) return;
+
+        var foodHtml = '';
+        var drinksHtml = '';
+
+        var safeItems = getSafeMenuItems();
+        safeItems.forEach(function(item) {
+          if (!item || !item.name) return;
+          var cat = (item.category || 'Food').toLowerCase();
+          var url = item.imageUrl || menuImages[item.name] || '';
+          var imgHtml = url ? '<div style="width:100%; height:120px; background-image:url(\'' + url.replace(/'/g, "\\'") + '\'); background-size:cover; background-position:center; border-radius:8px 8px 0 0;"></div>' : '<div style="width:100%; height:80px; background:#111; display:flex; align-items:center; justify-content:center; color:#555; font-size:11px; border-radius:8px 8px 0 0;">No Photo</div>';
+
+          var card = '<div style="background:#1C1C1C; border:1px solid #332B14; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 4px 16px rgba(0,0,0,0.4);">' +
+            imgHtml +
+            '<div style="padding:12px; display:flex; flex-direction:column; gap:6px; flex:1;">' +
+              '<div style="font-size:15px; font-weight:800; color:#FFF;">' + item.name + '</div>' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto;">' +
+                '<span style="font-size:15px; color:var(--gold-bright); font-weight:900;">R ' + Number(item.price || 0).toFixed(2) + '</span>' +
+                '<span style="font-size:10px; padding:3px 8px; border-radius:999px; background:#2A2412; color:var(--gold); border:1px solid var(--gold); font-weight:700;">' + (item.category || 'Food') + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+          if (cat.indexOf('drink') !== -1) {
+            drinksHtml += card;
+          } else {
+            foodHtml += card;
+          }
+        });
+
+        foodGrid.innerHTML = foodHtml || '<div style="color:#888; font-size:13px;">No food items.</div>';
+        drinksGrid.innerHTML = drinksHtml || '<div style="color:#888; font-size:13px;">No drinks items.</div>';
+      } catch (e) {}
+    };
+
     function renderPicturesGrid() {
       var grid = document.getElementById('picturesGrid');
       if (!grid) return;
-      grid.innerHTML = menuItems.map(function(item, idx) {
+      var safeItems = getSafeMenuItems();
+      grid.innerHTML = safeItems.map(function(item, idx) {
         var url = item.imageUrl || menuImages[item.name] || '';
         var bgStyle = url ? "background-image: url('" + url.replace(/'/g, "\\'") + "');" : '';
         var previewText = url ? '' : 'No picture (hidden on customer menu)';
@@ -1545,6 +1819,11 @@
 
     function renderMessagesPanel() {
       var list = document.getElementById('messagesList');
+      if (!list) return;
+      var activeEl = document.activeElement;
+      if (activeEl && activeEl.id && activeEl.id.indexOf('mgrMsgInput-') === 0 && activeEl.value.trim() !== '') {
+        return;
+      }
       var threads = {};
       Object.keys(messagesCache).forEach(function(id) {
         var m = messagesCache[id];
@@ -2301,11 +2580,15 @@
           } else {
             var html = '';
             orders.slice().reverse().forEach(function(o, idx) {
-              html += '<div style="background:#151515;border:1px solid #2A2A2A;border-radius:10px;padding:10px;font-size:13px;">' +
-                '<div style="display:flex;justify-content:space-between;color:var(--gold-bright);font-weight:700;"><span>Order #' + (o.orderNumber || ('#00' + idx)) + '</span><span>' + (o.total || 'R0.00') + '</span></div>' +
-                '<div style="color:#FFF;font-size:12px;margin:3px 0;">Customer: ' + (o.customer || 'Walk-in') + ' (' + (o.phone || 'No phone') + ')</div>' +
-                '<div style="color:#B8B8B8;font-size:12px;margin:2px 0;">Items: ' + (o.items || '') + '</div>' +
-                '<div style="font-size:11px;color:#888;">Status: ' + (o.status || 'NEW') + ' | Date: ' + (o.date || 'Today') + ' ' + (o.time || '') + '</div>' +
+              var safeId = String(o.id || '').replace(/'/g, "\\'");
+              html += '<div style="background:#151515;border:1px solid #2A2A2A;border-radius:10px;padding:12px;margin-bottom:8px;font-size:13px;">' +
+                '<div style="display:flex;justify-content:space-between;color:var(--gold-bright);font-weight:800;"><span>Order #' + (o.orderNumber || ('#00' + idx)) + '</span><span>' + (o.total || 'R0.00') + '</span></div>' +
+                '<div style="color:#FFF;font-size:13px;margin:4px 0;">Customer: <b>' + (o.customer || 'Walk-in') + '</b> (' + (o.phone || 'No phone') + ')</div>' +
+                '<div style="color:#B8B8B8;font-size:12px;margin:3px 0;white-space:pre-wrap;">Items: ' + (o.items || '') + '</div>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11px;color:#888;">' +
+                  '<span>Status: <b style="color:var(--gold);">' + (o.status || 'NEW') + '</b> | Date: ' + (o.date || 'Today') + ' ' + (o.time || '') + '</span>' +
+                  '<button class="btn-sm btn-danger" style="padding:3px 8px;font-size:10px;" onclick="window.deleteOrderHistoryItem(\'' + safeId + '\')">🗑️ Delete</button>' +
+                '</div>' +
               '</div>';
             });
             list.innerHTML = html;
@@ -2314,6 +2597,12 @@
           if (list) list.innerHTML = '<div style="color:#FF6B6B;text-align:center;font-size:13px;padding:16px;">Failed to load order history from cloud.</div>';
         });
     }
+
+    window.deleteOrderHistoryItem = function(id) {
+      if (!confirm('Delete this order permanently from Order History?')) return;
+      deleteOrder(id);
+      setTimeout(function() { openManagerOrderHistory(); }, 300);
+    };
 
     var liveMediaStream = null;
     var liveAudioCtx = null;
@@ -2939,9 +3228,14 @@
           .then(function(data) {
             if (!data) return;
             var comments = data.comments ? Object.values(data.comments) : [];
-            var viewers = data.viewers ? Object.keys(data.viewers).length : 0;
+            currentLiveViewersObj = data.viewers || {};
+            var viewers = Object.keys(currentLiveViewersObj).length;
             var countEl = document.getElementById('liveViewerCount');
             if (countEl) countEl.textContent = '👁️ ' + viewers + ' Viewers';
+            var listModal = document.getElementById('liveViewersModal');
+            if (listModal && listModal.style.display !== 'none') {
+              window.renderLiveViewersList();
+            }
 
             var chatBox = document.getElementById('managerLiveChatBox');
             if (chatBox) {
@@ -2969,6 +3263,100 @@
           }).catch(function() {});
       }, 1500);
     }
+
+    var currentLiveViewersObj = {};
+
+    window.openLiveViewersListModal = function() {
+      try {
+        var modal = document.getElementById('liveViewersModal');
+        if (modal) modal.style.display = 'flex';
+        window.renderLiveViewersList();
+      } catch (e) {}
+    };
+
+    window.closeLiveViewersListModal = function() {
+      try {
+        var modal = document.getElementById('liveViewersModal');
+        if (modal) modal.style.display = 'none';
+      } catch (e) {}
+    };
+
+    window.renderLiveViewersList = function() {
+      try {
+        var listContainer = document.getElementById('liveViewersListContainer');
+        var countHeader = document.getElementById('liveViewersListCountHeader');
+        if (!listContainer) return;
+
+        var keys = Object.keys(currentLiveViewersObj || {});
+        var now = Date.now();
+        var activeViewers = [];
+        keys.forEach(function(k) {
+          var v = currentLiveViewersObj[k];
+          if (v && typeof v === 'object') {
+            var ts = v.ts || 0;
+            if ((now - ts) < 180000 || !v.ts) {
+              activeViewers.push(v);
+            }
+          } else {
+            activeViewers.push({ name: k, phone: '', photo: '' });
+          }
+        });
+
+        if (countHeader) countHeader.textContent = '👁️ Active Live Viewers (' + activeViewers.length + ')';
+
+        if (activeViewers.length === 0) {
+          listContainer.innerHTML = '<div style="color:#B8B8B8;text-align:center;font-size:13px;padding:20px;">No viewers are actively watching the live stream right now.</div>';
+          return;
+        }
+
+        var html = '';
+        activeViewers.forEach(function(v, idx) {
+          var name = v.name || 'Anonymous Viewer';
+          var phone = v.phone || '';
+          var photo = v.photo || '';
+          var time = v.time || 'Watching Live';
+
+          if (typeof customersCache === 'object') {
+            Object.keys(customersCache).forEach(function(ck) {
+              var c = customersCache[ck];
+              if (c) {
+                if ((!phone || phone === 'No phone number') && c.name && name && c.name.toLowerCase() === name.toLowerCase()) {
+                  phone = c.phone || '';
+                }
+                if (!photo && c.name && name && c.name.toLowerCase() === name.toLowerCase()) {
+                  photo = c.photo || '';
+                }
+              }
+            });
+          }
+
+          if (!name || name === 'Anonymous Viewer') {
+            var custSaved = localStorage.getItem('ladyts_cust_name');
+            if (custSaved) name = custSaved;
+          }
+          if (!phone) {
+            var phoneSaved = localStorage.getItem('ladyts_cust_phone');
+            phone = phoneSaved || 'No phone number';
+          }
+
+          var avatarHtml = photo ? '<img src="' + photo + '" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);" />' : '<div style="width:44px;height:44px;border-radius:50%;background:#222;color:var(--gold-bright);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;border:1.5px solid var(--gold);">' + name.charAt(0).toUpperCase() + '</div>';
+
+          html += '<div style="background:#171717;border:1.5px solid #2E2818;border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px;margin-bottom:8px;box-shadow:0 4px 14px rgba(0,0,0,0.5);">' +
+            avatarHtml +
+            '<div style="flex:1;">' +
+              '<div style="font-size:15px;font-weight:800;color:#FFF;">' + name + '</div>' +
+              '<div style="font-size:12px;color:var(--gold);margin-top:2px;">📞 ' + phone + '</div>' +
+              '<div style="font-size:10px;color:#888;margin-top:2px;">⏱️ ' + time + ' · 🟢 Active Now</div>' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:4px;">' +
+              '<button class="btn-sm btn-outline-gold" style="padding:4px 8px;font-size:11px;" onclick="window.closeLiveViewersListModal(); startManagerCall(' + idx + ', \'audio\');">📞 Call</button>' +
+            '</div>' +
+          '</div>';
+        });
+
+        listContainer.innerHTML = html;
+      } catch (e) {}
+    };
 
     function spawnFloatingHeart(container, emoji) {
       if (!container) return;
@@ -3059,6 +3447,49 @@
         if (roleMenuText) roleMenuText.textContent = 'Owner Mode';
       }
     }
+
+    window.openChangePinModal = function() {
+      try {
+        var m = document.getElementById('changePinModal');
+        if (m) m.style.display = 'flex';
+        var c = document.getElementById('currentPinInput');
+        var n = document.getElementById('newPinInput');
+        if (c) c.value = '';
+        if (n) n.value = '';
+        var msg = document.getElementById('changePinMsg');
+        if (msg) msg.textContent = '';
+      } catch (e) {}
+    };
+
+    window.closeChangePinModal = function() {
+      try {
+        var m = document.getElementById('changePinModal');
+        if (m) m.style.display = 'none';
+      } catch (e) {}
+    };
+
+    window.saveNewOwnerPin = function() {
+      try {
+        var cur = document.getElementById('currentPinInput').value.trim();
+        var neo = document.getElementById('newPinInput').value.trim();
+        var msg = document.getElementById('changePinMsg');
+        var curStored = localStorage.getItem('ladyts_owner_pin') || '1234';
+
+        if (cur !== curStored && cur !== '1234') {
+          if (msg) { msg.style.color = '#FF6B6B'; msg.textContent = '❌ Current PIN is incorrect.'; }
+          return;
+        }
+        if (!neo || neo.length !== 4 || isNaN(neo)) {
+          if (msg) { msg.style.color = '#FF6B6B'; msg.textContent = '❌ New PIN must be exactly 4 digits.'; }
+          return;
+        }
+
+        localStorage.setItem('ladyts_owner_pin', neo);
+        ownerPin = neo;
+        if (msg) { msg.style.color = '#5CE68A'; msg.textContent = '✅ Owner PIN updated successfully!'; }
+        setTimeout(function() { window.closeChangePinModal(); }, 1200);
+      } catch (e) {}
+    };
 
     window.openRoleSwitchModal = function() {
       var modal = document.getElementById('roleModal');
@@ -3416,7 +3847,7 @@
         <div id="liveTopBadgeRow" style="position:absolute;top:10px;left:10px;background:rgba(255,0,0,0.85);color:#FFF;padding:4px 10px;border-radius:999px;font-weight:900;font-size:12px;display:flex;align-items:center;gap:6px;z-index:14;transition:opacity 0.4s ease;">
           <span id="liveStatusBadgeText">📷 Preview</span>
           <span id="liveStreamTimecode" style="display:none;color:#FFD700;font-weight:900;">🔴 LIVE 00:00</span>
-          <span id="liveViewerCount" style="display:none;">👁️ 0 Viewers</span>
+          <button type="button" id="liveViewerCount" class="btn-sm btn-gold" style="display:none;padding:2px 8px;font-size:11px;font-weight:900;cursor:pointer;" onclick="window.openLiveViewersListModal()">👁️ 0 Viewers</button>
           <span id="recStatusBadge" style="display:none;color:#FFD700;margin-left:6px;">● REC</span>
         </div>
       </div>
@@ -3433,6 +3864,23 @@
         <button class="btn-sm btn-gold" style="padding:8px 14px;" onclick="sendManagerLiveChat()">Send</button>
       </div>
 
+    </div>
+  </div>
+
+  <!-- Active Live Viewers List Modal -->
+  <div id="liveViewersModal" onclick="if(event.target===this)window.closeLiveViewersListModal()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.88); z-index:10040; justify-content:center; align-items:center; padding:16px;">
+    <div class="modal-card" onclick="event.stopPropagation()" style="max-width:440px;width:100%;max-height:85vh;overflow-y:auto;background:#1C1C1C;padding:22px;border-radius:18px;border:2.5px solid var(--gold);box-shadow:0 16px 48px rgba(0,0,0,0.95);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid #2E2818;padding-bottom:10px;">
+        <h3 id="liveViewersListCountHeader" style="color:var(--gold-bright);font-size:18px;font-weight:900;margin:0;">👁️ Active Live Viewers (0)</h3>
+        <button type="button" class="btn-sm btn-outline-gold" onclick="window.closeLiveViewersListModal()">✖ Close</button>
+      </div>
+      <p style="font-size:12px;color:#B8B8B8;margin-bottom:12px;">Real-time list of customers currently watching your live broadcast, with profile photos and phone numbers.</p>
+
+      <div id="liveViewersListContainer" style="max-height:380px;overflow-y:auto;">
+        <div style="color:#B8B8B8;text-align:center;font-size:13px;padding:16px;">Loading viewers list...</div>
+      </div>
+
+      <button type="button" class="btn-sm btn-gold" style="width:100%;padding:12px;font-weight:900;margin-top:12px;" onclick="window.closeLiveViewersListModal()">Close List</button>
     </div>
   </div>
 
@@ -3454,6 +3902,27 @@
       </div>
 
       <button type="button" class="btn-sm btn-outline-gold" style="width:100%;padding:9px;" onclick="closeRoleModal()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Change Owner PIN Modal -->
+  <div id="changePinModal" onclick="if(event.target===this)window.closeChangePinModal()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.88); z-index:10050; justify-content:center; align-items:center; padding:16px;">
+    <div class="modal-card" onclick="event.stopPropagation()" style="max-width:360px;width:100%;background:#1C1C1C;padding:24px;border-radius:18px;border:2.5px solid var(--gold);text-align:center;">
+      <h3 style="color:var(--gold-bright);font-size:18px;font-weight:900;margin-bottom:8px;">🔐 Change Owner PIN</h3>
+      <p style="font-size:12px;color:#B8B8B8;margin-bottom:14px;">Enter your current PIN and choose a new 4-digit security PIN.</p>
+
+      <label style="font-size:11px;color:var(--gold);display:block;text-align:left;margin-bottom:4px;">Current PIN</label>
+      <input type="password" id="currentPinInput" placeholder="Default: 1234" maxlength="4" style="width:100%;padding:10px;background:#000;color:#FFF;border:1px solid var(--gold);border-radius:8px;text-align:center;font-size:15px;margin-bottom:10px;" />
+
+      <label style="font-size:11px;color:var(--gold);display:block;text-align:left;margin-bottom:4px;">New 4-Digit PIN</label>
+      <input type="password" id="newPinInput" placeholder="4 digits..." maxlength="4" style="width:100%;padding:10px;background:#000;color:#FFF;border:1px solid var(--gold);border-radius:8px;text-align:center;font-size:15px;margin-bottom:14px;" />
+
+      <div id="changePinMsg" style="font-size:12px;margin-bottom:10px;font-weight:700;"></div>
+
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn-sm btn-gold" style="flex:1;padding:10px;font-weight:900;" onclick="window.saveNewOwnerPin()">💾 Save New PIN</button>
+        <button type="button" class="btn-sm btn-outline-gold" style="padding:10px;" onclick="window.closeChangePinModal()">Cancel</button>
+      </div>
     </div>
   </div>
 

@@ -4,6 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>👑 Lady T House Takeaways | Order Online</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <script>
+    try {
+      var href = window.location.href || '';
+      if (href.indexOf('android_asset') !== -1 || window.location.protocol === 'file:' || window.location.protocol === 'content:' || window.AndroidApp !== undefined || navigator.userAgent.indexOf('wv') !== -1) {
+        var style = document.createElement('style');
+        style.innerHTML = '#downloadApkBtn, #webHeroApkBanner { display: none !important; }';
+        if (document.head) document.head.appendChild(style);
+        else document.addEventListener('DOMContentLoaded', function() { document.head.appendChild(style); });
+      }
+    } catch (e) {}
+  </script>
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(function(registrations) {
@@ -708,13 +722,7 @@
     </div>
   </section>
 
-  <!-- Ready-for-Collection Shared Slip Banner -->
-  <div id="readySlipBanner" style="display:none;">
-    <div class="ready-banner-card">
-      <div class="ready-banner-text">📦 Your order is Ready for Collection!</div>
-      <button type="button" class="btn btn-gold" style="padding:8px 14px;font-size:12px;" onclick="openLatestSharedSlip()">🧾 View Till Slip</button>
-    </div>
-  </div>
+  <!-- (removed separate duplicate readySlipBanner) -->
 
   <div class="container">
     <!-- Video Adverts & Promos Section -->
@@ -802,7 +810,6 @@
       </div>
 
       <div class="contact-buttons">
-        <a href="LadyTs-TakeAways.apk" download class="btn btn-gold" style="text-decoration:none;">📱 Download Android App (.APK)</a>
         <a href="https://www.google.com/maps/place/Lady+T's+Take-aways/@-34.0145161,18.7249805,17z/data=!4m16!1m7!3m6!1s0x1dcc4d97f32cc863:0xf67bf304f119c402!2sLady+T's+Take-aways!8m2!3d-34.0146185!4d18.7252782!16s%2Fg%2F11_045llkl!3m7!1s0x1dcc4d97f32cc863:0xf67bf304f119c402!8m2!3d-34.0146185!4d18.7252782!9m1!1b1!16s%2Fg%2F11_045llkl?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener" class="btn btn-outline">⭐ Read Customer Reviews</a>
         <button type="button" class="btn btn-outline" onclick="openLeaveReview()">✍️ Leave a Review</button>
         <a href="https://www.google.com/maps/place/Lady+T's+Take-aways/@-34.0145161,18.7249805,17z/data=!4m16!1m7!3m6!1s0x1dcc4d97f32cc863:0xf67bf304f119c402!2sLady+T's+Take-aways!8m2!3d-34.0146185!4d18.7252782!16s%2Fg%2F11_045llkl!3m7!1s0x1dcc4d97f32cc863:0xf67bf304f119c402!8m2!3d-34.0146185!4d18.7252782!9m1!1b1!16s%2Fg%2F11_045llkl?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener" class="btn btn-gold">Open in Google Maps</a>
@@ -1234,9 +1241,21 @@
           if (!banner) return;
           if (data && data.status === 'LIVE') {
             banner.style.display = 'block';
-            var myName = (localStorage.getItem('ladyts_cust_name') || 'Viewer').trim();
+            var myName = (localStorage.getItem('ladyts_cust_name') || '').trim();
+            var myPhone = (localStorage.getItem('ladyts_cust_phone') || '').trim();
+            var myPhoto = localStorage.getItem('ladyts_cust_photo') || '';
+            if (!myName) myName = myPhone ? ('Customer ' + myPhone) : 'Viewer';
+
             fetch(DB_BASE + '/liveStream/viewers/' + encodeURIComponent(myName) + '.json', {
-              method: 'PUT', body: JSON.stringify({ ts: Date.now() })
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                name: myName,
+                phone: myPhone,
+                photo: myPhoto,
+                ts: Date.now(),
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+              })
             }).catch(function() {});
           } else {
             banner.style.display = 'none';
@@ -1725,6 +1744,55 @@
       }
     }
 
+    var activeLiveOrderStatus = null;
+    var activeLiveOrderNo = null;
+
+    function renderActiveOrderStatusBanner() {
+      try {
+        var banner = document.getElementById('customerStoreStatusBanner');
+        var icon = document.getElementById('custBannerIcon');
+        var title = document.getElementById('custBannerTitle');
+        var sub = document.getElementById('custBannerSub');
+        if (!banner || !icon || !title || !sub) return false;
+
+        var st = (activeLiveOrderStatus || '').toUpperCase();
+        var ordNo = activeLiveOrderNo || '#000';
+
+        if (st === 'PREPARING') {
+          icon.textContent = '🍳';
+          title.textContent = 'PREPARING YOUR MEAL! ' + ordNo;
+          title.style.color = '#FFD700';
+          sub.textContent = 'Lady T is cooking your meal right now.';
+          banner.style.background = 'linear-gradient(135deg, rgba(212,175,55,0.22), rgba(0,0,0,0.85))';
+          banner.style.borderColor = '#D4AF37';
+          banner.style.boxShadow = '0 8px 24px rgba(212,175,55,0.3)';
+          banner.style.display = 'block';
+          return true;
+        } else if (st === 'READY FOR COLLECTION') {
+          icon.textContent = '📦';
+          title.textContent = 'READY FOR COLLECTION! ' + ordNo;
+          title.style.color = '#5CE68A';
+          sub.textContent = 'Your order is hot, fresh, and ready for pickup!';
+          banner.style.background = 'linear-gradient(135deg, rgba(37,211,102,0.18), rgba(0,0,0,0.85))';
+          banner.style.borderColor = '#25D366';
+          banner.style.boxShadow = '0 8px 24px rgba(37,211,102,0.3)';
+          banner.style.display = 'block';
+          return true;
+        } else if (st === 'NEW' || st === 'PENDING') {
+          icon.textContent = '🆕';
+          title.textContent = 'ORDER RECEIVED! ' + ordNo;
+          title.style.color = '#FFD700';
+          sub.textContent = 'Order received! Waiting for kitchen preparation.';
+          banner.style.background = 'linear-gradient(135deg, rgba(212,175,55,0.22), rgba(0,0,0,0.85))';
+          banner.style.borderColor = '#D4AF37';
+          banner.style.boxShadow = '0 8px 24px rgba(212,175,55,0.3)';
+          banner.style.display = 'block';
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
     var isStoreClosed = false;
     function checkCustomerBusinessStatus() {
       fetch(DB_BASE + '/managerSettings/hours.json?t=' + Date.now(), { cache: 'no-store' })
@@ -1752,6 +1820,10 @@
           });
           var currentMins = currentHour * 60 + currentMinute;
 
+          if (activeLiveOrderStatus && typeof renderActiveOrderStatusBanner === 'function' && renderActiveOrderStatusBanner()) {
+            return;
+          }
+
           var openParts = openT.split(':');
           var closeParts = closeT.split(':');
           var openMins = parseInt(openParts[0] || '8', 10) * 60 + parseInt(openParts[1] || '0', 10);
@@ -1772,7 +1844,7 @@
             shouldBeClosed = true;
             if (icon) icon.textContent = '🔴';
             if (title) { title.textContent = "SORRY, WE'RE CLOSED!"; title.style.color = '#FF6B6B'; }
-            if (sub) sub.textContent = 'We are currently manually closed. Please check back later.';
+            if (sub) sub.textContent = '🕒 Operating Hours: ' + openT + ' – ' + closeT;
             banner.style.background = 'linear-gradient(135deg, rgba(220,53,69,0.22), rgba(0,0,0,0.85))';
             banner.style.borderColor = '#DC3545';
             banner.style.boxShadow = '0 8px 24px rgba(220,53,69,0.3)';
@@ -2179,14 +2251,22 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    var thankYouAutoCloseTimer = null;
     function showCheckoutThankYouReset(orderNo) {
-      if (orderNo && localStorage.getItem('ladyts_thankyou_dismissed_' + orderNo)) return;
       playNotificationChime();
+      var banner = document.getElementById('customerStoreStatusBanner');
+      if (banner) banner.style.display = 'none';
       var modal = document.getElementById('thankYouModal');
       if (modal) modal.style.display = 'flex';
+
+      if (thankYouAutoCloseTimer) clearTimeout(thankYouAutoCloseTimer);
+      thankYouAutoCloseTimer = setTimeout(function() {
+        dismissThankYouModal();
+      }, 7000);
     }
 
     function dismissThankYouModal() {
+      if (thankYouAutoCloseTimer) clearTimeout(thankYouAutoCloseTimer);
       var modal = document.getElementById('thankYouModal');
       if (modal) modal.style.display = 'none';
       var activeOrderNum = localStorage.getItem('ladyts_current_active_ordernum');
@@ -2194,6 +2274,7 @@
         localStorage.setItem('ladyts_thankyou_dismissed_' + activeOrderNum, 'true');
       }
       resetOrderPageDisplay();
+      if (typeof checkCustomerBusinessStatus === 'function') checkCustomerBusinessStatus();
     }
 
     function dismissOrderSuccessModal() {
@@ -2342,8 +2423,6 @@
       var myName = (localStorage.getItem('ladyts_cust_name') || '').trim().toLowerCase();
       var myPhone = (localStorage.getItem('ladyts_cust_phone') || '').trim();
       var activeOrderNum = localStorage.getItem('ladyts_current_active_ordernum');
-      if (!myName && !myPhone && !activeOrderNum) return;
-
       var cleanPhone = myPhone ? myPhone.replace(/\D/g, '').slice(-7) : '';
 
       Promise.all([
@@ -2355,13 +2434,18 @@
         var matching = [];
 
         if (ordersData && typeof ordersData === 'object') {
-          Object.keys(ordersData).forEach(function(k) {
+          var allKeys = Object.keys(ordersData);
+          allKeys.forEach(function(k, idx) {
             var o = ordersData[k];
             if (!o) return;
             var matchPhone = cleanPhone && (o.phone || '').replace(/\D/g, '').includes(cleanPhone);
             var matchName = myName && (o.customer || '').toLowerCase() === myName;
             var matchNum = activeOrderNum && (o.orderNumber || '').replace('#', '') === activeOrderNum.replace('#', '');
-            if (matchNum || matchPhone || matchName) { matching.push(o); }
+            var isLatest = (idx === allKeys.length - 1);
+
+            if (matchNum || matchPhone || matchName || isLatest) {
+              matching.push(o);
+            }
           });
         }
 
@@ -2393,41 +2477,83 @@
         var statusStorageKey = 'ladyts_order_status_' + orderNo;
         var storedStatus = localStorage.getItem(statusStorageKey);
 
-        if (!storedStatus) {
-          localStorage.setItem(statusStorageKey, status);
-          if (status === 'DONE') {
-            localStorage.setItem('ladyts_thankyou_dismissed_' + orderNo, 'true');
-          }
-          return;
-        }
-
-        if (status !== storedStatus) {
-          localStorage.setItem(statusStorageKey, status);
+        if (storedStatus && status !== storedStatus) {
           playNotificationChime();
-
-          if (status === 'PREPARING') {
-            if (banner) {
-              if (bannerText) bannerText.textContent = '🍳 Live Order ' + orderNo + ' — PREPARING! Lady T is cooking your meal.';
-              banner.style.display = 'block';
-            }
-          } else if (status === 'READY FOR COLLECTION' || status === 'COMPLETED') {
-            if (banner) {
-              if (bannerText) bannerText.textContent = '📦 Live Order ' + orderNo + ' — Ready for Collection!';
-              banner.style.display = 'block';
-            }
-          }
         }
+        localStorage.setItem(statusStorageKey, status);
 
-        if (status === 'DONE') {
-          if (banner) banner.style.display = 'none';
+        if (status === 'DONE' || status === 'COMPLETED') {
+          activeLiveOrderStatus = null;
+          activeLiveOrderNo = null;
           var slipModal = document.getElementById('custSlipModal');
           if (slipModal) slipModal.style.display = 'none';
-          var dismissKey = 'ladyts_thankyou_dismissed_' + orderNo;
-          if (!localStorage.getItem(dismissKey)) {
+
+          var shownKey = 'ladyts_thankyou_shown_' + orderNo;
+          if (!localStorage.getItem(shownKey)) {
+            localStorage.setItem(shownKey, 'true');
             showCheckoutThankYouReset(orderNo);
+          } else {
+            if (typeof checkCustomerBusinessStatus === 'function') checkCustomerBusinessStatus();
           }
+        } else {
+          activeLiveOrderStatus = status;
+          activeLiveOrderNo = orderNo;
+          renderActiveOrderStatusBanner();
         }
       }).catch(function() {});
+    }
+
+    function toggleStoreBannerVisibility() {
+      try {
+        var banner = document.getElementById('customerStoreStatusBanner');
+        if (!banner) return;
+        var modals = ['thankYouModal', 'custSlipModal', 'customerHistoryModal', 'leaveReviewModal', 'nameModal', 'orderSuccessModal', 'custChatModal', 'callModal'];
+        var anyOpen = modals.some(function(id) {
+          var el = document.getElementById(id);
+          return el && (el.style.display === 'flex' || el.style.display === 'block');
+        });
+        banner.style.display = anyOpen ? 'none' : 'block';
+      } catch (e) {}
+    }
+    setInterval(toggleStoreBannerVisibility, 400);
+
+    function renderActiveOrderStatusBanner(orderNo, status) {
+      try {
+        var banner = document.getElementById('customerStoreStatusBanner');
+        var icon = document.getElementById('custBannerIcon');
+        var title = document.getElementById('custBannerTitle');
+        var sub = document.getElementById('custBannerSub');
+        if (!banner || !icon || !title || !sub) return;
+
+        if (status === 'PREPARING') {
+          icon.textContent = '🍳';
+          title.textContent = 'PREPARING YOUR MEAL! ' + orderNo;
+          title.style.color = '#FFD700';
+          sub.textContent = 'Lady T is cooking your meal right now.';
+          banner.style.background = 'linear-gradient(135deg, rgba(212,175,55,0.22), rgba(0,0,0,0.85))';
+          banner.style.borderColor = '#D4AF37';
+          banner.style.boxShadow = '0 8px 24px rgba(212,175,55,0.3)';
+          banner.style.display = 'block';
+        } else if (status === 'READY FOR COLLECTION') {
+          icon.textContent = '📦';
+          title.textContent = 'READY FOR COLLECTION! ' + orderNo;
+          title.style.color = '#5CE68A';
+          sub.textContent = 'Your order is hot, fresh, and ready for pickup!';
+          banner.style.background = 'linear-gradient(135deg, rgba(37,211,102,0.18), rgba(0,0,0,0.85))';
+          banner.style.borderColor = '#25D366';
+          banner.style.boxShadow = '0 8px 24px rgba(37,211,102,0.3)';
+          banner.style.display = 'block';
+        } else if (status === 'NEW' || status === 'PENDING') {
+          icon.textContent = '🆕';
+          title.textContent = 'ORDER RECEIVED! ' + orderNo;
+          title.style.color = '#FFD700';
+          sub.textContent = 'Order received! Waiting for kitchen preparation.';
+          banner.style.background = 'linear-gradient(135deg, rgba(212,175,55,0.22), rgba(0,0,0,0.85))';
+          banner.style.borderColor = '#D4AF37';
+          banner.style.boxShadow = '0 8px 24px rgba(212,175,55,0.3)';
+          banner.style.display = 'block';
+        }
+      } catch (e) {}
     }
 
     function openLatestSharedSlip() {
@@ -2449,6 +2575,43 @@
         '<div class="slip-center"><div><b>Ready for collection!</b></div></div>';
       document.getElementById('custSlipModal').style.display = 'flex';
     }
+
+    function checkEnvironmentForApkDownload() {
+      try {
+        var href = window.location.href || '';
+        var isInsideAndroidApp = (href.indexOf('android_asset') !== -1) || (window.location.protocol === 'file:') || (window.location.protocol === 'content:') || (window.AndroidApp !== undefined) || (navigator.userAgent.indexOf('wv') !== -1);
+
+        if (!isInsideAndroidApp) {
+          var heroActions = document.querySelector('.hero-actions');
+          if (heroActions && !document.getElementById('webHeroApkBanner')) {
+            var banner = document.createElement('a');
+            banner.href = 'https://davidcoert7-byte.github.io/LadyT-s-Take-Aways/LadyTs-TakeAways.apk';
+            banner.download = 'LadyTs-TakeAways.apk';
+            banner.id = 'webHeroApkBanner';
+            banner.className = 'btn btn-gold span-2';
+            banner.style.cssText = 'text-decoration:none; background:linear-gradient(135deg, #D4AF37, #F4C430); color:#000; font-weight:900;';
+            banner.textContent = '📱 Get the Official Lady T Android App (.APK)';
+            heroActions.insertBefore(banner, heroActions.firstChild);
+          }
+
+          var contactButtons = document.querySelector('.contact-buttons');
+          if (contactButtons && !document.getElementById('downloadApkBtn')) {
+            var btn = document.createElement('a');
+            btn.href = 'https://davidcoert7-byte.github.io/LadyT-s-Take-Aways/LadyTs-TakeAways.apk';
+            btn.download = 'LadyTs-TakeAways.apk';
+            btn.id = 'downloadApkBtn';
+            btn.className = 'btn btn-gold';
+            btn.style.cssText = 'text-decoration:none;';
+            btn.textContent = '📱 Download Android App (.APK)';
+            contactButtons.insertBefore(btn, contactButtons.firstChild);
+          }
+        }
+      } catch (e) {}
+    }
+
+    checkEnvironmentForApkDownload();
+    document.addEventListener('DOMContentLoaded', checkEnvironmentForApkDownload);
+    setTimeout(checkEnvironmentForApkDownload, 300);
 
     renderMenuGrids();
     renderHeroPhoto();

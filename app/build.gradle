@@ -10,8 +10,8 @@ android {
         applicationId "com.example.ladyts"
         minSdk 24
         targetSdk 37
-        versionCode 6
-        versionName "2.0"
+        versionCode 8
+        versionName "3.1"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -27,6 +27,18 @@ android {
             dimension "userType"
             applicationId "com.example.ladyts.manager"
             versionNameSuffix "-manager"
+        }
+    }
+
+    sourceSets {
+        main {
+            assets.srcDirs = ['src/main/assets']
+        }
+        manager {
+            assets.srcDirs = ['src/main/assets']
+        }
+        customer {
+            assets.srcDirs = ['src/main/assets']
         }
     }
 
