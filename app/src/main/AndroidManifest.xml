@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.example.ladyts">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Notifications & Foreground Service -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -57,7 +56,7 @@
         <activity
             android:name=".ManagerActivity"
             android:exported="true"
-            android:label="Manager Dashboard"
+            android:label="Manager"
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|keyboardHidden">
         </activity>
