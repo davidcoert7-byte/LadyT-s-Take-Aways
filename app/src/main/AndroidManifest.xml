@@ -56,7 +56,7 @@
         <activity
             android:name=".ManagerActivity"
             android:exported="true"
-            android:label="Manager"
+            android:label="Lady T Manager"
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|keyboardHidden">
         </activity>
