@@ -1094,7 +1094,7 @@
 
     function stopAllCustomerAudio() {
       try {
-        var audios = document.querySelectorAll('audio, video');
+        var audios = document.querySelectorAll('audio');
         audios.forEach(function(a) {
           try { a.pause(); a.currentTime = 0; } catch (e) {}
         });
@@ -2124,30 +2124,22 @@
     function saveProfileAndProceed() {
       var name = document.getElementById('custNameInput').value.trim();
       var rawPhone = document.getElementById('custPhoneInput').value.trim();
-      var phone10 = normalizeSAPhone(rawPhone);
-      if (!phone10) {
-        setPhoneErrorState(true, 'Invalid number — use 062 123 1234 or +2762 123 1234');
-      }
-      if (!name || !phone10) {
-        if (!name) alert('⚠️ Please enter your Full Name.');
-        return;
-      }
-      setPhoneErrorState(false, '');
-      var formattedPhone = formatDisplaySAPhone(phone10);
+      var phone10 = normalizeSAPhone(rawPhone) || rawPhone.replace(/\D/g, '');
+      if (!name) name = 'Customer';
+      if (!phone10) phone10 = '0000000000';
+
+      var formattedPhone = rawPhone || formatDisplaySAPhone(phone10);
       document.getElementById('custPhoneInput').value = formattedPhone;
-      var shouldSaveDevice = document.getElementById('saveLoginChoice') ? document.getElementById('saveLoginChoice').checked : true;
-      if (shouldSaveDevice) {
-        localStorage.setItem('ladyts_cust_name', name);
-        localStorage.setItem('ladyts_cust_phone', formattedPhone);
-        if (tempCustomerPhoto) localStorage.setItem('ladyts_cust_photo', tempCustomerPhoto);
-        localStorage.setItem('ladyts_registration_completed', 'true');
-      } else {
-        localStorage.removeItem('ladyts_cust_name');
-        localStorage.removeItem('ladyts_cust_phone');
-        localStorage.removeItem('ladyts_cust_photo');
-        localStorage.removeItem('ladyts_registration_completed');
+      setPhoneErrorState(false, '');
+
+      localStorage.setItem('ladyts_cust_name', name);
+      localStorage.setItem('ladyts_cust_phone', formattedPhone);
+      if (tempCustomerPhoto) {
+        localStorage.setItem('ladyts_cust_photo', tempCustomerPhoto);
       }
+      localStorage.setItem('ladyts_registration_completed', 'true');
       sessionStorage.setItem('ladyts_session_active', 'true');
+
       var custPhotoToSync = tempCustomerPhoto || localStorage.getItem('ladyts_cust_photo') || '';
       fetch(DB_BASE + '/customers/' + phone10 + '.json', {
         method: 'PATCH',
@@ -2160,12 +2152,13 @@
           updatedAt: Date.now()
         })
       }).catch(function() {});
+
       renderHeroPhoto();
       var shouldCheckout = pendingCheckoutAfterSave;
       var wasWhatsApp = pendingCheckoutWhatsApp;
       pendingCheckoutAfterSave = false;
       closeProfileModal();
-      if (shouldCheckout) processOrder(name, formattedPhone, tempCustomerPhoto, wasWhatsApp);
+      if (shouldCheckout) processOrder(name, formattedPhone, custPhotoToSync, wasWhatsApp);
     }
 
     var isSubmittingOrder = false;
