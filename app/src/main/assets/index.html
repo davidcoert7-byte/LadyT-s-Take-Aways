@@ -2048,6 +2048,17 @@
       reader.readAsDataURL(file);
     }
 
+    window.onNativePhotoSelected = function(dataUrl) {
+      try {
+        tempCustomerPhoto = dataUrl;
+        var prev = document.getElementById('custPhotoPreview');
+        if (prev) {
+          prev.src = tempCustomerPhoto;
+          prev.style.display = 'block';
+        }
+      } catch (e) {}
+    };
+
     var pendingCheckoutWhatsApp = false;
 
     function initiateCheckout(isWhatsApp) {

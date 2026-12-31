@@ -7,7 +7,6 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.view.WindowManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
@@ -41,11 +40,37 @@ public class MainActivity extends AppCompatActivity {
             Uri[] results = null;
             if (result.getResultCode() == RESULT_OK && result.getData() != null) {
                 Uri dataUri = result.getData().getData();
-                if (dataUri != null) results = new Uri[]{dataUri};
+                if (dataUri != null) {
+                    results = new Uri[]{dataUri};
+                    try {
+                        java.io.InputStream inputStream = getContentResolver().openInputStream(dataUri);
+                        byte[] bytes = readBytes(inputStream);
+                        String base64 = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP);
+                        String mimeType = getContentResolver().getType(dataUri);
+                        if (mimeType == null) mimeType = "image/jpeg";
+                        final String dataUrl = "data:" + mimeType + ";base64," + base64;
+                        runOnUiThread(() -> {
+                            if (webView != null) {
+                                webView.evaluateJavascript("if(typeof window.onNativePhotoSelected === 'function') { window.onNativePhotoSelected('" + dataUrl + "'); }", null);
+                            }
+                        });
+                    } catch (Exception ignored) {}
+                }
             }
             filePathCallback.onReceiveValue(results);
             filePathCallback = null;
         });
+
+    private byte[] readBytes(java.io.InputStream inputStream) throws java.io.IOException {
+        java.io.ByteArrayOutputStream byteBuffer = new java.io.ByteArrayOutputStream();
+        int bufferSize = 1024;
+        byte[] buffer = new byte[bufferSize];
+        int len;
+        while ((len = inputStream.read(buffer)) != -1) {
+            byteBuffer.write(buffer, 0, len);
+        }
+        return byteBuffer.toByteArray();
+    }
 
     private void requestAppPermissions() {
         List<String> needed = new ArrayList<>();
