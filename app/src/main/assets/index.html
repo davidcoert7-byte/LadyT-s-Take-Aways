@@ -2362,8 +2362,8 @@
     /* Cloud Sync for Menu, Pictures & Shared Slips */
     function loadCloudData() {
       Promise.all([
-        fetch(DB_BASE + '/menu.json').then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
-        fetch(DB_BASE + '/menuImages.json').then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; })
+        fetch(DB_BASE + '/menu.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
+        fetch(DB_BASE + '/menuImages.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; })
       ]).then(function(results) {
         var cloudMenu = results[0];
         var cloudImgs = results[1];
