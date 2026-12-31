@@ -1477,11 +1477,14 @@
     /* Fully Customisable Menu & Pictures (Synced Across All Devices) */
     function loadMenuAndImages() {
       Promise.all([
-        fetch(DB_BASE + '/menu.json').then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
-        fetch(DB_BASE + '/menuImages.json').then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; })
+        fetch(DB_BASE + '/menu.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
+        fetch(DB_BASE + '/menuImages.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; })
       ]).then(function(res) {
-        if (Array.isArray(res[0]) && res[0].length > 0) {
-          menuItems = res[0];
+        var cloudMenu = res[0];
+        if (Array.isArray(cloudMenu) && cloudMenu.length > 0) {
+          menuItems = cloudMenu;
+        } else if (cloudMenu && typeof cloudMenu === 'object' && Object.keys(cloudMenu).length > 0) {
+          menuItems = Object.keys(cloudMenu).map(function(k) { return cloudMenu[k]; }).filter(Boolean);
         } else {
           menuItems = DEFAULT_MENU.slice();
         }
@@ -1492,6 +1495,7 @@
           });
         }
         renderPicturesGrid();
+        if (typeof window.renderIdenticalCustomerMenu === 'function') window.renderIdenticalCustomerMenu();
       });
     }
 
