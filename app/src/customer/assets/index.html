@@ -2427,55 +2427,46 @@
     }
 
     function checkSharedSlips() {
-      var myName = (localStorage.getItem('ladyts_cust_name') || '').trim().toLowerCase();
-      var myPhone = (localStorage.getItem('ladyts_cust_phone') || '').trim();
       var activeOrderNum = localStorage.getItem('ladyts_current_active_ordernum');
-      var cleanPhone = myPhone ? myPhone.replace(/\D/g, '').slice(-7) : '';
 
       Promise.all([
-        fetch(DB_BASE + '/orders.json?t=' + Date.now()).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
-        fetch(DB_BASE + '/sharedSlips.json?t=' + Date.now()).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; })
+        fetch(DB_BASE + '/orders.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
+        fetch(DB_BASE + '/sharedSlips.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; })
       ]).then(function(results) {
         var ordersData = results[0];
         var slipsData = results[1];
-        var matching = [];
+        var currentOrder = null;
 
-        if (ordersData && typeof ordersData === 'object') {
-          var allKeys = Object.keys(ordersData);
-          allKeys.forEach(function(k, idx) {
+        if (activeOrderNum && ordersData && typeof ordersData === 'object') {
+          Object.keys(ordersData).forEach(function(k) {
             var o = ordersData[k];
-            if (!o) return;
-            var matchPhone = cleanPhone && (o.phone || '').replace(/\D/g, '').includes(cleanPhone);
-            var matchName = myName && (o.customer || '').toLowerCase() === myName;
-            var matchNum = activeOrderNum && (o.orderNumber || '').replace('#', '') === activeOrderNum.replace('#', '');
-            var isLatest = (idx === allKeys.length - 1);
-
-            if (matchNum || matchPhone || matchName || isLatest) {
-              matching.push(o);
+            if (o && o.orderNumber && o.orderNumber.replace('#', '').trim() === activeOrderNum.replace('#', '').trim()) {
+              currentOrder = o;
             }
           });
         }
 
-        if (slipsData && typeof slipsData === 'object') {
-          Object.keys(slipsData).forEach(function(k) {
-            var s = slipsData[k];
-            if (!s) return;
-            var matchPhone = cleanPhone && (s.phone || '').replace(/\D/g, '').includes(cleanPhone);
-            var matchName = myName && (s.customer || '').toLowerCase() === myName;
-            var matchNum = activeOrderNum && (s.orderNumber || '').replace('#', '') === activeOrderNum.replace('#', '');
-            if (matchNum || matchPhone || matchName) { matching.push(s); }
-          });
+        if (!currentOrder && ordersData && typeof ordersData === 'object') {
+          var keys = Object.keys(ordersData);
+          if (keys.length > 0) {
+            currentOrder = ordersData[keys[keys.length - 1]];
+          }
         }
 
-        var banner = document.getElementById('readySlipBanner');
-        var bannerText = document.querySelector('.ready-banner-text');
+        if (!currentOrder && slipsData && typeof slipsData === 'object') {
+          var sKeys = Object.keys(slipsData);
+          if (sKeys.length > 0) {
+            currentOrder = slipsData[sKeys[sKeys.length - 1]];
+          }
+        }
 
-        if (matching.length === 0) {
-          if (banner) banner.style.display = 'none';
+        if (!currentOrder) {
+          activeLiveOrderStatus = null;
+          activeLiveOrderNo = null;
+          if (typeof checkCustomerBusinessStatus === 'function') checkCustomerBusinessStatus();
           return;
         }
 
-        var currentOrder = matching[matching.length - 1];
         latestSharedSlip = currentOrder;
         var status = (currentOrder.status || 'NEW').toUpperCase();
         var rawOrderNo = currentOrder.orderNumber || '#000';
@@ -2488,6 +2479,7 @@
           playNotificationChime();
         }
         localStorage.setItem(statusStorageKey, status);
+        localStorage.setItem('ladyts_current_active_ordernum', orderNo);
 
         if (status === 'DONE' || status === 'COMPLETED') {
           activeLiveOrderStatus = null;
