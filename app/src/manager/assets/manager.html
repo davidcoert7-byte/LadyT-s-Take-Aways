@@ -858,6 +858,10 @@
       document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
       document.getElementById(panelId).classList.add('active');
       btn.classList.add('active');
+      if (panelId === 'menuPanel') {
+        if (typeof loadMenuAndImages === 'function') loadMenuAndImages();
+        if (typeof window.renderIdenticalCustomerMenu === 'function') window.renderIdenticalCustomerMenu();
+      }
       if (panelId === 'finishedPanel') {
         Object.keys(ordersCache).forEach(function(id) {
           var st = ((ordersCache[id] && ordersCache[id].status) || '').toUpperCase();
@@ -3400,6 +3404,7 @@
         if (results[0]) { ordersCache = results[0]; renderOrdersFromCache(); }
         if (results[1]) { reviewsCache = results[1]; renderReviews(); }
         if (results[2]) { messagesCache = results[2]; renderMessages(); }
+        if (typeof loadMenuAndImages === 'function') loadMenuAndImages();
 
         var newCount = ordersCache ? Object.keys(ordersCache).length : 0;
         var diff = newCount - prevCount;
